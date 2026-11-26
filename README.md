@@ -165,3 +165,5 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 ## 授權
 
 Apache-2.0，見 [LICENSE](./LICENSE) 與 [NOTICE](./NOTICE)。
+
+同系列「不踩坑」repo：[no-pit-glm](https://github.com/arthurlin1979/no-pit-glm)（GLM-5.3-Flash 三層防護）、[no-pit-google-workspace](https://github.com/arthurlin1979/no-pit-google-workspace)（Google Workspace 整合）、[no-pit-deepseek](https://github.com/arthurlin1979/no-pit-deepseek)（DeepSeek Maya-DS）。

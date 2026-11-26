@@ -176,3 +176,5 @@ Pull requests welcome.
 ## License
 
 Apache-2.0, see [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+
+Sibling "no-pit" repos: [no-pit-glm](https://github.com/arthurlin1979/no-pit-glm) (GLM-5.3-Flash three-layer defense), [no-pit-google-workspace](https://github.com/arthurlin1979/no-pit-google-workspace) (Google Workspace integration), [no-pit-deepseek](https://github.com/arthurlin1979/no-pit-deepseek) (DeepSeek Maya-DS).
