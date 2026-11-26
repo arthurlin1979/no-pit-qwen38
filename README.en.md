@@ -2,6 +2,8 @@
 
 [中文版](./README.md) | English
 
+![House bird](assets/pet.jpg)
+
 > 🆕 v8 out (2026-11-17): v7＋expanded triggers (JSON skeleton / Chinese phrasings / post-tool half)＋CODE contract＋no-empty-params,
 > EXT-036＋EXT-044 FAIL→PASS. See the [v8 release notes](./v8/RELEASE.en.md).
 > v7 (2026-10-26) retained.

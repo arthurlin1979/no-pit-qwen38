@@ -2,6 +2,8 @@
 
 [English](./README.en.md) | 中文版
 
+![鎮站之鳥](assets/pet.jpg)
+
 > 🆕 v8 上線（2026-11-17）：v7＋觸發覆蓋擴大（JSON 骨架／中文句式／有工具後半段），
 > EXT-036＋EXT-044 由 FAIL 轉 PASS。見 [v8 版自述](./v8/RELEASE.md)。
 > v7（2026-10-26）仍保留。
