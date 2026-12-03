@@ -118,9 +118,64 @@ Environment=STRATA_PF_F16=1
 這是 serve 側環境變數，不是模板的事，但 v8 的 114／house 分數都是
 在這 flag 開啟下測得的——照抄設定時別漏。
 
+## Pennyroyal（5092，SGLang v3.1.7，uncensored NVFP4）
+
+5092 是艦隊的併發主力（`MAX_RUNNING_REQUESTS=4`＋batching 吃 burst），
+跟 basalt 拼單發延遲是不同分工。模板三件套缺一件就靜默吃不到：
+
+```bash
+# 1. 模板檔放 host 模板目錄（先備份舊版）
+cp ./v8/chat_template.jinja /home/arthur/pennyroyal/templates/froggeric-v22.5-arthur-strict-v8.jinja
+# 2. 指針檔換路徑＋換 SHA（有校驗，錯了 serve 直接拒啟；先備份 chat-template.sh）
+#    chat-template.sh 內容形狀：
+#    CHAT_TEMPLATE=.../templates/froggeric-v22.5-arthur-strict-v8.jinja
+#    SHA 改成新檔的 sha256sum
+# 3. compose 加一條 bind（對照既有 v6／v6.2 的寫法）：
+#      - type: bind
+#        source: ${PENNYROYAL_TEMPLATE_HOST:-/home/arthur/pennyroyal/templates}/froggeric-v22.5-arthur-strict-v8.jinja
+#        target: /opt/pennyroyal/configs/pennyroyal/templates/froggeric-v22.5-arthur-strict-v8.jinja
+# 4. 重建＋驗（SGLang 載入約數分鐘）：
+docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
+```
+
+關鍵啟動參數（`serve-flash-next-frspec.sh.v317-16k`，已驗）：
+
+| 參數 | 值 | 說明 |
+|---|---|---|
+| 模型 | `/models/uncensored-modelopt-nvfp4`（draft `/models/incoai-…-DFlash2`） | 去審查 NVFP4 |
+| context | 524288 | YaRN 外推（rope factor 2.0，見 TARGET_OVERRIDES） |
+| compute／KV | bfloat16／fp8_e4m3 | 5092 pennyroyal 配方，勿照抄到 32G 卡 |
+| page／併發 | 64／4 | burst 主力就靠這 4 槽 |
+| 模板 | `--chat-template` 顯式指定 | 0.5.x 會忽略模型目錄內模板，不指定＝沒吃到 |
+
+注意：上游不支援 32G 卡，硬跑 stock sglang 等於重調一整套。524K 也裝不進
+32G（basalt 檔 262144 是算術，不是保守）。
+
+## oMLX（Mac Studio 本機保底；現況：oQ5e 跑原廠模板）
+
+先誠實講現況：Mac 上 `Qwen3.8-Flash-Next-Uncensored-oQ5e-mtp` 那顆，
+`chat_template.jinja` 經查是原廠模板（9KB，無 `SERIAL RULE`、無版號浮水印），
+不是我們的 v8。要上 v8，覆寫模型目錄那份即生效（per-request 讀模板，
+不用重啟，當初 v6.2→v8 已驗過這條路）。
+
+oMLX server 關鍵設定（`~/.omlx/settings.json`，現行）：
+
+| 項 | 值 | 說明 |
+|---|---|---|
+| port | 8000，常駐 | 本機保底（斷網、零搶卡），不是智力擔當 |
+| max_context_window | 262144 | 跟艦隊對齊 |
+| max_concurrent_requests | 4 | 跟 5092 同級 |
+| memory_guard | aggressive（soft 0.85／hard 0.95） | Mac 記憶體守衛，別關 |
+| hot／ssd cache | 160G／180G | SSD 快取上限 |
+
+Mac 的價值＝本機保底，不是跑分：89 題 oQ5e 80 分 vs basalt unc 85–87，
+decode 也只有人家零頭。不斷網、零搶卡才是它存在的理由。
+
 ## 版本對照（抓回當下）
 
 | 機器 | 引擎 | pack | context | spec | alias |
 |---|---|---|---|---|---|
 | 5094 | basalt 0.6.0 | Uncensored NVFP4-DQ6_K（123G，含 v8.1 模板） | 262144 | 7 | 舊 id＋`5094-qwen3.8` |
 | 5060 | basalt 0.6.0 | 同上 | 262144 | 6 | `5060-qwen3.8` |
+| 5092 | Pennyroyal（SGLang v3.1.7） | uncensored-modelopt-nvfp4（FR-Spec） | 524288 | —（併發 4） | `pennyroyal` |
+| Mac | oMLX | Uncensored-oQ5e-mtp（原廠模板，v8 待裝） | 262144 | —（併發 4） | 本機保底 |
