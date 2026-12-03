@@ -37,7 +37,7 @@ same rules, different packaging).
 | v6.2-alt | Experimental reference | v6.2＋7 unverified extras; effectiveness varies, verify independently | `v6.2-alt/` |
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
 | v8 | v7＋trigger gaps＋code tasks＋empty-param ban (Strata current default; needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
-| v8.1 | basalt-only (current default; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md`, readable by AI and humans) | `v8.1/` |
+| v8.1 | basalt-only (current default; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
 
 ## Tested scope
 
@@ -160,7 +160,7 @@ Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 * `v6.2-alt/`: experimental reference build
 * `v7/`: v7 build + diff vs v6.2 (`v7_vs_v62.diff`) + release notes (`RELEASE.en.md`)
 * `v8/`: v8 build (Strata current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
-* `v8.1/`: v8.1 build (basalt-only, current default; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`)
+* `v8.1/`: v8.1 build (basalt-only, current default; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
 * `lab/strict-v6.1.jinja`: retired v6.1 experiment draft
 
 ## Measured speed

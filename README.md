@@ -34,7 +34,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v6.2-alt | 實驗參考用 | v6.2＋7 項尚未證實效益的附加項；效果因人而異，請自行驗證 | `v6.2-alt/` |
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
 | v8 | v7＋觸發死角＋程式碼題＋空參數禁令（Strata 現行預設；需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
-| v8.1 | basalt 專用（現行預設；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md`，AI＋人類共讀） | `v8.1/` |
+| v8.1 | basalt 專用（現行預設；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
 
 ## 實測範圍
 
@@ -145,7 +145,7 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 * `v6.2-alt/`：實驗參考版成品
 * `v7/`：v7 成品＋與 v6.2 的差異比對（`v7_vs_v62.diff`）＋版自述（`RELEASE.md`）
 * `v8/`：v8 成品（Strata 現行預設）＋與 v7 的差異比對（`v8_vs_v7.diff`）＋版自述（`RELEASE.md`，含適用版本釘死）
-* `v8.1/`：v8.1 成品（basalt 專用，現行預設；規則與 v8 相同）＋版自述（`RELEASE.md`）＋basalt 安裝章節（`INSTALL-basalt.md`）
+* `v8.1/`：v8.1 成品（basalt 專用，現行預設；規則與 v8 相同）＋版自述（`RELEASE.md`）＋basalt 安裝章節（`INSTALL-basalt.md`，中英版）
 * `lab/strict-v6.1.jinja`：已退役的 v6.1 實驗草稿
 
 ## 實測速度
