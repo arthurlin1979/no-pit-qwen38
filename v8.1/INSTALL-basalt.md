@@ -3,16 +3,33 @@
 > 適用：v8.1 模板裝進 basalt `.basalt` pack。
 > 不適用：Strata（去主 README 用法章節）、SGLang／Pennyroyal（同上）。
 
-## 0. 先搞懂：basalt 跟 Strata 差在哪
+## 0. 先搞懂：basalt 格式特別在哪
+
+`.basalt` 是一個自帶一切的單一封包檔：權重、tokenizer、輸出模板
+（chat template）、drafter 全包在同一個 123G 檔案裡。格式長這樣：
+
+```
+64 KiB 表頭：magic BASALTMF、version、n_sections、file_bytes
+之後是 SectionEntry[128]：name[64]、offset、bytes、sha256[32]、reserved[16]
+資料以 2 MiB 對齊存放
+```
+
+關鍵機制：建表程式用 dict 逐筆覆寫（`sections[name] = ...`），
+所以**同名區段後者勝**。換模板＝在檔尾下一個 2 MiB 邊界附加新模板
+（約 30KB）＋表頭追加一筆同名紀錄＋`n_sections + 1`＋更新 `file_bytes`。
+成本：改 64 KiB 表頭＋附加 30KB，秒級；123G 權重一個 bit 都不動。
 
 | | Strata（舊） | basalt（現在） |
 |---|---|---|
 | 模板住哪 | tokenizer 目錄的 `chat_template.jinja`（外部檔） | **包在 `.basalt` 檔裡面**（`tokenizer/chat_template.jinja` 區段） |
-| 怎麼換模板 | 覆寫檔案 → 重啟 | **改 pack 本體**（檔尾附加同名區段）→ 重啟 |
+| 怎麼換模板 | 覆寫檔案 → 重啟 | **改 pack 本體**（檔尾附加同名區段＋改表頭）→ 重啟 |
 | 換模型時 | 模板檔可留 | **模板跟著 pack 走**，換 pack 就要重貼 |
-| `--tokenizer` 參數 | 就是模板入口 | **只給 mock engine 用**，真模型不吃 |
+| `--tokenizer` 參數 | 就是模板入口 | **只給 mock engine 用**，真模型不吃（`--help` 明寫） |
+| 真模型讀哪 | tokenizer 目錄 | pack 內 `tokenizer/chat_template.jinja`（原始碼 `serve/server.py:299`；沒有就退回內建模板） |
 
-一句話：basalt 沒有「外掛模板」的入口。Strata 那套做法在這裡會靜默失效。
+一句話：basalt 沒有「外掛模板」的入口。Strata 那套做法在這裡會靜默失效，
+而且因為退回內建模板時不會報錯，你不會知道自己在跑舊模板——只能靠
+`/props` 驗（見 §3）。
 
 ## 1. 前置檢查（AI：照著跑，人類：看懂在幹嘛）
 
@@ -55,7 +72,13 @@ print(len(t), 'froggeric' in t, 'arthur-strict-v8.1' in t)"
 ```
 
 如果版本字串是 False，表示還在吃舊模板：檢查是不是 patch 指錯 pack、
-或 serve 沒重啟。
+或 serve 沒重啟。注意 basalt 退回內建模板時不報錯，`/props` 是唯一真相。
+
+### A/B 驗證法（mock engine，不動正式服務）
+
+想確認「到底原本有沒有生效」，可以用 mock engine 另開臨時 port
+做對照（正式服務不用停）：mock engine 才吃 `--tokenizer` 外部檔，
+真模型吃 pack 內模板，兩邊 `/props` 長度不同即證明入口不同。
 
 ## 4. 回滾（出事才用）
 
