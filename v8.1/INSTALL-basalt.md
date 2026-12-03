@@ -5,6 +5,12 @@
 
 ## 0. 先搞懂：basalt 格式特別在哪
 
+> ⚠️ 先講最重要的：basalt 的安裝方式跟其他引擎完全不一樣。
+> Strata／SGLang／oMLX 都是「覆寫外部模板檔 → 重啟」；basalt 是
+> 「模板包在 123G pack 裡面，要動手術改 pack 本體」。
+> 拿 Strata 那套來裝 basalt，靜默失效、不會報錯（詳見下）。
+> 推薦設定見 [CONFIGS.md](./CONFIGS.md)（5094＋5060 實機設定，去識別化）。
+
 `.basalt` 是一個自帶一切的單一封包檔：權重、tokenizer、輸出模板
 （chat template）、drafter 全包在同一個 123G 檔案裡。格式長這樣：
 
