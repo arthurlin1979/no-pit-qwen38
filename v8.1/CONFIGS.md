@@ -151,6 +151,19 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 注意：上游不支援 32G 卡，硬跑 stock sglang 等於重調一整套。524K 也裝不進
 32G（basalt 檔 262144 是算術，不是保守）。
 
+### 5092 磁碟佈局：NVMe 跑正線，HDD 做備份
+
+| 位置 | 內容 | 大小 | 角色 |
+|---|---|---|---|
+| `/home/arthur/sglang-models/uncensored-modelopt-nvfp4`（NVMe 1.8T） | 正線模型（126G） | 126G | 生產，SGLang 直接讀 |
+| `/storage/llm/basalt-packs/packs/`（HDD 17T） | basalt pack 兩顆（未審查＋已審查 NVFP4-DQ6_K，各 123G）＋patch 備份（`.hdr-bak`／`.size-bak`） | 246G | 分發源＋回滾（5090／5094／5060 從這裡拉） |
+| `/storage/llm/5092/pennyroyal/` | configs／image／models／reports／units | 126G | pennyroyal 完整備份 |
+| `/storage/llm/5092/strata/` | config／models／packs／RESTORE.md | 386G | Strata 退役封存（含回滾文件） |
+| `/storage/llm/5060/` | configs／models／packs／reports／runtime／units＋封存 tar | 250G | 5060 整機備份 |
+
+一句話：NVMe 只放正在跑的那一份，HDD（17T，用 2.6T）是全艦備份庫。
+換 pack、回滾、重裝都從 `/storage/llm/` 拿，不用重新下載。
+
 ## oMLX（Mac Studio 本機保底；現況：oQ5e 跑原廠模板）
 
 先誠實講現況：Mac 上 `Qwen3.8-Flash-Next-Uncensored-oQ5e-mtp` 那顆，
