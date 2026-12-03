@@ -4,6 +4,8 @@
 
 ![鎮站之鳥](assets/pet.jpg)
 
+> 🆕 v8.1 上線：v8 規則不動，為 basalt 包裝（模板包進 `.basalt` pack）。
+> Strata 請用 v8，basalt 請用 v8.1。見 [v8.1 版自述](./v8.1/RELEASE.md)。
 > 🆕 v8 上線（2026-11-17）：v7＋觸發覆蓋擴大（JSON 骨架／中文句式／有工具後半段），
 > EXT-036＋EXT-044 由 FAIL 轉 PASS。見 [v8 版自述](./v8/RELEASE.md)。
 > v7（2026-10-26）仍保留。
@@ -13,8 +15,9 @@
 程度越小，工具呼叫（tool call）格式錯誤越頻繁，常伴隨異常字元與對話
 異常中斷。本專案透過客製輸出模板修正上述問題。
 
-適用範圍：所有支援 Jinja 模板的推理引擎（Strata / LM Studio / llama.cpp /
-vLLM / SGLang / oMLX）。其中 Strata 為本專案主力驗證平台。
+適用範圍：所有支援 Jinja 模板的推理引擎（Strata / basalt / LM Studio /
+llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力驗證平台
+（Strata 用 v8，basalt 用 v8.1，規則相同、包裝不同）。
 
 ## 上游出處（upstream）
 
@@ -30,7 +33,8 @@ vLLM / SGLang / oMLX）。其中 Strata 為本專案主力驗證平台。
 | v6.2 | 小量化＋破解（uncensored）模型（預設建議版本） | v6＋空思考清理＋未閉合思考自動斷句＋動用工具前關閉思考 | `v6.2/` |
 | v6.2-alt | 實驗參考用 | v6.2＋7 項尚未證實效益的附加項；效果因人而異，請自行驗證 | `v6.2-alt/` |
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
-| v8 | v7＋觸發死角＋程式碼題＋空參數禁令（現行預設；需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
+| v8 | v7＋觸發死角＋程式碼題＋空參數禁令（Strata 現行預設；需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
+| v8.1 | basalt 專用（現行預設；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md`，AI＋人類共讀） | `v8.1/` |
 
 ## 實測範圍
 
@@ -47,6 +51,8 @@ vLLM / SGLang / oMLX）。其中 Strata 為本專案主力驗證平台。
 | Mac Studio（LM Studio，對照組） | Qwen3.6-35B | Q6_K | LM Studio |
 
 JSON 紀律複驗（114 子集 7 題）：v7 格式類錯誤歸零（6/7）；v8 補上觸發死角後 7/7 全過（EXT-036、EXT-044 由 FAIL 轉 PASS，5094 UD-IQ4_XS-v31 實測）。
+
+basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 → pack 內模板 85／89 → 模板＋伺服器自動 JSON 87／89（追平 Strata）。59 分是協議稅不是智力分；四輪跑下來無任何一題穩定失敗（至少過一次：89／89）。詳見 [v8.1 版自述](./v8.1/RELEASE.md)。
 
 ## 修改內容（僅列本專案的變更）
 
@@ -87,12 +93,13 @@ JSON 紀律複驗（114 子集 7 題）：v7 格式類錯誤歸零（6/7）；v8
 ## 使用方式
 
 ```bash
-# Strata（主力）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094，Strata ≥0.2.13.1）
+# Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094，Strata ≥0.2.13.1），用 v8
 cp ./v8/chat_template.jinja Strata-data/packs/iq3_s/tokenizer/chat_template.jinja
 # 先備份原檔，並核對第一行浮水印是 strict-v8
 systemctl --user restart strata-iq3s
 # UD-IQ4_XS-v31 同理（pack 名換成 unsloth-ud-iq4_xs-v31；另需 STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1，不開 prefill 慢一半）
 # 不同 pack 各放各的：iq3_s、unsloth-ud-iq4_xs-v31 的 tokenizer 目錄是獨立的，換一台不會動到另一台
+# basalt（主力之一）：模板包進 pack，不能直接覆寫檔案，用 v8.1，見 v8.1/INSTALL-basalt.md
 # vLLM
 vllm serve <model> --chat-template ./v8/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
 # SGLang（注意：0.5.x 版會忽略模型目錄內模板，須顯式指定）
@@ -137,7 +144,8 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 * `v6.2/`：v6.2 成品＋與 v6 的差異比對（`v62_vs_v6.diff`）
 * `v6.2-alt/`：實驗參考版成品
 * `v7/`：v7 成品＋與 v6.2 的差異比對（`v7_vs_v62.diff`）＋版自述（`RELEASE.md`）
-* `v8/`：v8 成品（現行預設）＋與 v7 的差異比對（`v8_vs_v7.diff`）＋版自述（`RELEASE.md`，含適用版本釘死）
+* `v8/`：v8 成品（Strata 現行預設）＋與 v7 的差異比對（`v8_vs_v7.diff`）＋版自述（`RELEASE.md`，含適用版本釘死）
+* `v8.1/`：v8.1 成品（basalt 專用，現行預設；規則與 v8 相同）＋版自述（`RELEASE.md`）＋basalt 安裝章節（`INSTALL-basalt.md`）
 * `lab/strict-v6.1.jinja`：已退役的 v6.1 實驗草稿
 
 ## 實測速度

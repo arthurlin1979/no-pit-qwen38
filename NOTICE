@@ -7,7 +7,8 @@ All modifications by Arthur Lin are also released under Apache-2.0.
    Source: https://huggingface.co/Qwen/Qwen3.8-27B
 
 2. froggeric/Qwen-Fixed-Chat-Templates (Frédéric Guigand), v22.5.
-   Base template for all files under v6/, v6.2/, v6.2-alt/ and lab/.
+   Base template for all files under v6/, v6.2/, v6.2-alt/, v7/, v8/,
+   v8.1/ and lab/.
    Source: https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates
 
 Modifications (Arthur Lin, 2026, Apache-2.0):
@@ -19,4 +20,9 @@ Modifications (Arthur Lin, 2026, Apache-2.0):
 - v6.2-alt: reference build with 7 additional unproven extras.
 - v7: v6.2 plus conditional output contract (fires on JSON tasks only).
   See v7/v7_vs_v62.diff.
+- v8: v7 plus widened triggers (all user messages, JSON skeleton, Chinese
+  phrasings), post-tool-half contract, CODE contract, no-empty-params.
+  See v8/v8_vs_v7.diff.
+- v8.1: byte-identical rules to v8 (version string only), repackaged for
+  basalt (template embedded in the `.basalt` pack). See v8.1/INSTALL-basalt.md.
 - lab/strict-v6.1.jinja: retired experiment draft.

@@ -4,6 +4,8 @@
 
 ![House bird](assets/pet.jpg)
 
+> 🆕 v8.1 out: v8 rules unchanged, repackaged for basalt (template embedded
+> inside the `.basalt` pack). Strata → v8, basalt → v8.1. See the [v8.1 release notes](./v8.1/RELEASE.en.md).
 > 🆕 v8 out (2026-11-17): v7＋expanded triggers (JSON skeleton / Chinese phrasings / post-tool half)＋CODE contract＋no-empty-params,
 > EXT-036＋EXT-044 FAIL→PASS. See the [v8 release notes](./v8/RELEASE.en.md).
 > v7 (2026-10-26) retained.
@@ -15,9 +17,10 @@ format errors become, often accompanied by anomalous characters and
 aborted conversations. This project addresses these issues through
 customized output templates.
 
-Scope: any inference engine accepting Jinja templates (Strata / LM Studio /
-llama.cpp / vLLM / SGLang / oMLX). Strata is this project's primary
-validation platform.
+Scope: any inference engine accepting Jinja templates (Strata / basalt /
+LM Studio / llama.cpp / vLLM / SGLang / oMLX). Strata and basalt are this
+project's primary validation platforms (Strata → v8, basalt → v8.1;
+same rules, different packaging).
 
 ## Upstream
 
@@ -33,7 +36,8 @@ validation platform.
 | v6.2 | Small-quant + uncensored models (recommended default) | v6＋empty-think cleanup＋unclosed-think auto-split＋MUST-close-thinking | `v6.2/` |
 | v6.2-alt | Experimental reference | v6.2＋7 unverified extras; effectiveness varies, verify independently | `v6.2-alt/` |
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
-| v8 | v7＋trigger gaps＋code tasks＋empty-param ban (current default; needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
+| v8 | v7＋trigger gaps＋code tasks＋empty-param ban (Strata current default; needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
+| v8.1 | basalt-only (current default; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md`, readable by AI and humans) | `v8.1/` |
 
 ## Tested scope
 
@@ -52,6 +56,12 @@ All targets are Qwen3.8-Next-Flash; Qwen3.6-35B serves as a large-parameter cont
 JSON discipline re-test (7-item subset of suite 114): v7 eliminates all
 format-class errors (6/7); v8 closes the trigger gaps for 7/7
 (EXT-036, EXT-044 FAIL→PASS, measured on 5094 UD-IQ4_XS-v31).
+
+basalt measured (5060 Ti 16G, NVFP4-DQ6_K, 89 ability questions): bare
+59/89 → in-pack template 85/89 → template + server auto-JSON 87/89
+(ties Strata). The 59 is protocol tax, not intelligence; across four runs
+no question failed consistently (at least one pass: 89/89). See the
+[v8.1 release notes](./v8.1/RELEASE.en.md).
 
 ## Changes (project modifications only)
 
@@ -98,12 +108,13 @@ Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 ## Usage
 
 ```bash
-# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5094, Strata ≥0.2.13.1)
+# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5094, Strata ≥0.2.13.1), using v8
 cp ./v8/chat_template.jinja Strata-data/packs/iq3_s/tokenizer/chat_template.jinja
 # Back up the original first, and check the first-line watermark reads strict-v8
 systemctl --user restart strata-iq3s
 # UD-IQ4_XS-v31, same with pack name swapped to unsloth-ud-iq4_xs-v31; also needs STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1 (without it prefill halves)
 # Each pack has its own tokenizer dir: iq3_s and unsloth-ud-iq4_xs-v31 are independent; swapping one never touches the other
+# basalt (primary): template goes inside the pack — do NOT overwrite files; using v8.1, see v8.1/INSTALL-basalt.md
 # vLLM
 vllm serve <model> --chat-template ./v8/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
 # SGLang (0.5.x ignores in-directory templates; pass explicitly)
@@ -148,7 +159,8 @@ Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 * `v6.2/`: v6.2 build + diff vs v6 (`v62_vs_v6.diff`)
 * `v6.2-alt/`: experimental reference build
 * `v7/`: v7 build + diff vs v6.2 (`v7_vs_v62.diff`) + release notes (`RELEASE.en.md`)
-* `v8/`: v8 build (current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
+* `v8/`: v8 build (Strata current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
+* `v8.1/`: v8.1 build (basalt-only, current default; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`)
 * `lab/strict-v6.1.jinja`: retired v6.1 experiment draft
 
 ## Measured speed
