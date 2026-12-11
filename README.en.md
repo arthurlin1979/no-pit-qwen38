@@ -4,8 +4,10 @@
 
 ![House bird](assets/pet.jpg)
 
+> 🆕 v9 out: all v8 rules kept, new tool-flow discipline＋fidelity rules (portable subset of deepseek v1.6),
+> Strata → v9 (live on 5090/5094/5060, full 100 v1.2 at 88/100). See the [v9 release notes](./v9/RELEASE.en.md).
 > 🆕 v8.1 out: v8 rules unchanged, repackaged for basalt (template embedded
-> inside the `.basalt` pack). Strata → v8, basalt → v8.1. See the [v8.1 release notes](./v8.1/RELEASE.en.md).
+> inside the `.basalt` pack). Strata → v9, basalt → v8.1. See the [v8.1 release notes](./v8.1/RELEASE.en.md).
 > 🆕 v8 out (2026-11-17): v7＋expanded triggers (JSON skeleton / Chinese phrasings / post-tool half)＋CODE contract＋no-empty-params,
 > EXT-036＋EXT-044 FAIL→PASS. See the [v8 release notes](./v8/RELEASE.en.md).
 > v7 (2026-10-26) retained.
@@ -19,7 +21,7 @@ customized output templates.
 
 Scope: any inference engine accepting Jinja templates (Strata / basalt /
 LM Studio / llama.cpp / vLLM / SGLang / oMLX). Strata and basalt are this
-project's primary validation platforms (Strata → v8, basalt → v8.1;
+project's primary validation platforms (Strata → v9, basalt → v8.1;
 same rules, different packaging).
 
 ## Upstream
@@ -36,8 +38,9 @@ same rules, different packaging).
 | v6.2 | Small-quant + uncensored models (recommended default) | v6＋empty-think cleanup＋unclosed-think auto-split＋MUST-close-thinking | `v6.2/` |
 | v6.2-alt | Experimental reference | v6.2＋7 unverified extras; effectiveness varies, verify independently | `v6.2-alt/` |
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
-| v8 | v7＋trigger gaps＋code tasks＋empty-param ban (Strata current default; needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
-| v8.1 | basalt-only (current default; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
+| v8 | v7＋trigger gaps＋code tasks＋empty-param ban (needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
+| v8.1 | basalt-only (rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
+| v9 | v8＋tool-flow discipline＋fidelity rules (Strata current default; UD-Q4_K_XL verified on 5090/5094/5060) | v8＋tool-flow discipline / fidelity rules / arg fidelity＋first-need-first / verbatim triggers / skeleton placeholders | `v9/` |
 
 ## Tested scope
 
@@ -56,6 +59,15 @@ All targets are Qwen3.8-Next-Flash; Qwen3.6-35B serves as a large-parameter cont
 JSON discipline re-test (7-item subset of suite 114): v7 eliminates all
 format-class errors (6/7); v8 closes the trigger gaps for 7/7
 (EXT-036, EXT-044 FAIL→PASS, measured on 5094 UD-IQ4_XS-v31).
+
+v9 measured (UD-Q4_K_XL, Strata, full 100 v1.2): **88/100** on 5094 v9
+(ability 74＋code 9＋speed 5) vs 64/100 naked on 5060. v9 tool-fail subset
+(12 questions): 8/12; v9.1 same subset 10/12 (R2T-04, HTOL-010 flipped,
+hand-replayed trajectories fully correct); v9.2 placeholder rule flips
+HTOL-005 single probes 3/3 (0/2 inside subsets — same-seed cross-run flips,
+see below). Remainder is mostly semantic (vision/counting) plus same-seed
+cross-run flips (pass@1 is a snapshot; publish with pass@3). See the
+[v9 release notes](./v9/RELEASE.en.md).
 
 basalt measured (5060 Ti 16G, NVFP4-DQ6_K, 89 ability questions): bare
 59/89 → in-pack template 85/89 → template + server auto-JSON 87/89
@@ -108,10 +120,10 @@ Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 ## Usage
 
 ```bash
-# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5094, Strata ≥0.2.13.1), using v8
-cp ./v8/chat_template.jinja Strata-data/packs/iq3_s/tokenizer/chat_template.jinja
-# Back up the original first, and check the first-line watermark reads strict-v8
-systemctl --user restart strata-iq3s
+# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5094/5060, Strata ≥0.2.13.1), using v9
+cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
+# Back up the original first, and check the first-line watermark reads strict-v9 (older strict-v8/v9.1/v9.2 in .bak files)
+systemctl --user restart strata-qwen38-udq4
 # UD-IQ4_XS-v31, same with pack name swapped to unsloth-ud-iq4_xs-v31; also needs STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1 (without it prefill halves)
 # Each pack has its own tokenizer dir: iq3_s and unsloth-ud-iq4_xs-v31 are independent; swapping one never touches the other
 # basalt (primary): template goes inside the pack — do NOT overwrite files; using v8.1, see v8.1/INSTALL-basalt.md

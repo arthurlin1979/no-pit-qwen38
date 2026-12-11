@@ -4,8 +4,10 @@
 
 ![鎮站之鳥](assets/pet.jpg)
 
+> 🆕 v9 上線：v8 規則全留，新增工具流程紀律＋保真規則（deepseek v1.6 可移植子集），
+> Strata 請用 v9（5090／5094／5060 已上，100 v1.2 全量 88/100）。見 [v9 版自述](./v9/RELEASE.md)。
 > 🆕 v8.1 上線：v8 規則不動，為 basalt 包裝（模板包進 `.basalt` pack）。
-> Strata 請用 v8，basalt 請用 v8.1。見 [v8.1 版自述](./v8.1/RELEASE.md)。
+> Strata 請用 v9，basalt 請用 v8.1。見 [v8.1 版自述](./v8.1/RELEASE.md)。
 > 🆕 v8 上線（2026-11-17）：v7＋觸發覆蓋擴大（JSON 骨架／中文句式／有工具後半段），
 > EXT-036＋EXT-044 由 FAIL 轉 PASS。見 [v8 版自述](./v8/RELEASE.md)。
 > v7（2026-10-26）仍保留。
@@ -17,7 +19,7 @@
 
 適用範圍：所有支援 Jinja 模板的推理引擎（Strata / basalt / LM Studio /
 llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力驗證平台
-（Strata 用 v8，basalt 用 v8.1，規則相同、包裝不同）。
+（Strata 用 v9，basalt 用 v8.1，規則相同、包裝不同）。
 
 ## 上游出處（upstream）
 
@@ -33,8 +35,9 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v6.2 | 小量化＋破解（uncensored）模型（預設建議版本） | v6＋空思考清理＋未閉合思考自動斷句＋動用工具前關閉思考 | `v6.2/` |
 | v6.2-alt | 實驗參考用 | v6.2＋7 項尚未證實效益的附加項；效果因人而異，請自行驗證 | `v6.2-alt/` |
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
-| v8 | v7＋觸發死角＋程式碼題＋空參數禁令（Strata 現行預設；需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
+| v8 | v7＋觸發死角＋程式碼題＋空參數禁令（需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
 | v8.1 | basalt 專用（現行預設；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
+| v9 | v8＋工具流程紀律＋保真規則（Strata 現行預設；UD-Q4_K_XL 在 5090／5094／5060 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
 
 ## 實測範圍
 
@@ -51,6 +54,8 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | Mac Studio（LM Studio，對照組） | Qwen3.6-35B | Q6_K | LM Studio |
 
 JSON 紀律複驗（114 子集 7 題）：v7 格式類錯誤歸零（6/7）；v8 補上觸發死角後 7/7 全過（EXT-036、EXT-044 由 FAIL 轉 PASS，5094 UD-IQ4_XS-v31 實測）。
+
+v9 實測（UD-Q4_K_XL，Strata，100 v1.2 全量）：5094 v9 **88/100**（ability 74＋code 9＋speed 5）；裸奔對照（5060，同卷）64/100。v9 子集（tools 失敗 12 題）：8/12；v9.1 同子集 10/12（R2T-04、HTOL-010 翻紅，手工重放軌跡全對）；v9.2 佔位符規則使 HTOL-005 單題 3/3 全過。殘留多為語義錯（看圖／純算）與同 seed 跨跑抖動（pass@1 僅供快照，發布用 pass@3）。詳見 [v9 版自述](./v9/RELEASE.md)。
 
 basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 → pack 內模板 85／89 → 模板＋伺服器自動 JSON 87／89（追平 Strata）。59 分是協議稅不是智力分；四輪跑下來無任何一題穩定失敗（至少過一次：89／89）。詳見 [v8.1 版自述](./v8.1/RELEASE.md)。
 
@@ -93,10 +98,10 @@ basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 �
 ## 使用方式
 
 ```bash
-# Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094，Strata ≥0.2.13.1），用 v8
-cp ./v8/chat_template.jinja Strata-data/packs/iq3_s/tokenizer/chat_template.jinja
-# 先備份原檔，並核對第一行浮水印是 strict-v8
-systemctl --user restart strata-iq3s
+# Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094／5060，Strata ≥0.2.13.1），用 v9
+cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
+# 先備份原檔，並核對第一行浮水印是 strict-v9（舊版 strict-v8／v9.1／v9.2 見該檔 .bak）
+systemctl --user restart strata-qwen38-udq4
 # UD-IQ4_XS-v31 同理（pack 名換成 unsloth-ud-iq4_xs-v31；另需 STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1，不開 prefill 慢一半）
 # 不同 pack 各放各的：iq3_s、unsloth-ud-iq4_xs-v31 的 tokenizer 目錄是獨立的，換一台不會動到另一台
 # basalt（主力之一）：模板包進 pack，不能直接覆寫檔案，用 v8.1，見 v8.1/INSTALL-basalt.md
