@@ -1,8 +1,10 @@
 # v9 安裝（AI 跟人類共讀版）
 
-> 適用：v9 模板裝到四種引擎。先看懂你的引擎吃哪個入口，拿錯做法會靜默失效。
-> 狀態：Strata 已驗（5090／5094／5060）；oMLX 程序已確認、重啟驗證中；
-> LM Studio 檔案已就位（待下次載入生效）；basalt 為推測（fleet 已無 basalt 可測）。
+> 適用：v9 模板裝到五種引擎。先看懂你的引擎吃哪個入口，拿錯做法會靜默失效。
+> 狀態：Strata 已驗（5090／5094／5060）；oMLX 已驗（重啟＋探針）；
+> LM Studio 檔案已就位（待下次載入生效）；Pennyroyal／SGLang 已驗（5092 ，同容器內容替換＋重啟）；
+> basalt 為推測（fleet 已無 basalt 可測）。
+> 四／五種入口總表：
 
 ## 0. 先搞懂：同一個模板，四種入口
 
@@ -11,7 +13,8 @@
 | Strata | pack 內 `tokenizer/chat_template.jinja`（外部檔） | 覆寫檔案 | 重啟服務（`--stop` 再起；`--restart` 在 choices 相同時是 no-op） |
 | basalt（完整手順見 `INSTALL-basalt.md`，未實測） | 包在 `.basalt` 檔裡（`tokenizer/chat_template.jinja` 區段） | 改 pack 本體（檔尾附加同名區段＋改表頭，見 v8.1/INSTALL-basalt.md，同手順換 v9 模板） | 重啟；用 `/props` 驗（退回內建模板不報錯） |
 | LM Studio | 模型目錄的 `chat_template.jinja`（外部檔） | 覆寫檔案 | 下次載入模型生效（閒置中換＝零風險） |
-| oMLX | `tokenizer_config.json` 內嵌的 `chat_template` 鍵（**不是**模型目錄那個獨立 `.jinja`，那只是擺設） | 備份 json → 改 `chat_template` 鍵的值 → 存檔 | 重啟 oMLX（`omlx-cli restart`；模型隨叫隨載） |
+| oMLX | `tokenizer_config.json` 內嵌的 `chat_template` 鍵（**不是**模型目錄那個獨立 `.jinja`，那只是擺設） | 備份 json → 改 `chat_template` 鍵的值 → 存檔 | 重啟 oMLX（模型隨叫隨載；HTOL 探針驗） |
+| Pennyroyal（SGLang／Docker，5092 已驗） | 容器內路徑（三個 bind 掛載的 host 檔），入口是 `chat-template.sh` 指針＋SHA 校驗 | 同容器內容替換 → 重啟同容器（`docker restart`，禁 compose——compose 檔是舊代 image，會降級＋搶端口） | 指針 SHA 對上＋HTOL 探針 `{"answer": true}` |
 
 ## 1. Strata（已驗：5090／5094／5060，UD-Q4_K_XL）
 
@@ -56,7 +59,7 @@ head -1 chat_template.jinja   # strict-v9
 - 27B 與 Flash-Next 同屬 Qwen 工具呼叫格式（`<tool_call><function=>` XML），v9 通吃；
   27B 專屬驗證尚未跑（待補）。
 
-## 4. oMLX（程序已確認；Mac Studio，mac-qwen3.8＝Uncensored-oQ5e-mtp）
+## 4. oMLX（已驗；Mac Studio，mac-qwen3.8＝Uncensored-oQ5e-mtp）
 
 ```bash
 python3 - <<'EOF'
@@ -71,4 +74,29 @@ EOF
 ```
 
 - 關鍵坑：絕對不要只換模型目錄的獨立 `.jinja`——oMLX 不讀它，換了靜默無效（已實測：換完照抄 `{"answer": B}`）。
-- 驗收：同上佔位符探針回 `{"answer": true}`。
+- 驗收：同上佔位符探針回 `{"answer": true}`（已驗）。
+
+## 5. Pennyroyal（SGLang／Docker；5092 已驗，pennyroyal-v321-tuned）
+
+三件套（缺一件拒啟，或靜默吃錯模板）：
+1. 模板本體：host `~/pennyroyal/templates/froggeric-v22.5-arthur-strict-v9.jinja`
+  （= 本 repo v9 原樣；水印 `strict-v9`）。
+2. 指針 `~/pennyroyal/templates/chat-template.sh`：`CHAT_TEMPLATE` 路徑＋
+   硬編碼 SHA 二者都要對上新檔（錯一位 serve 直接拒啟——這是守門員不是 bug）。
+   容器內解出來的路徑是 `/opt/pennyroyal/configs/pennyroyal/templates/...`
+   （`templates/...` 疊字是故意的：host 在 `templates/` 下，容器內還要再進一層）。
+3. compose 掛載：host 檔 bind 進容器同名路徑（對照既有 v6／v6.2／v8 三條寫第四條；
+   `read_only`＋`create_host_path: false` 照抄）。
+
+關鍵抉擇（2026-12-12 實測血淚）：
+- 手工建的容器（像本站這顆，`docker run --name`、image v3.2.1）**不要**走
+  `docker compose up`：compose 檔還是舊代（image 預設 v3.1.7，會降級；
+  serve 腳本也不同代），而且新容器名會跟舊容器搶 `:8082`。
+- 正確做法：同容器原地處理——新模板內容直接蓋掉已掛載的舊模板路徑
+  （原檔先 `.bak-real-v*`；內容 SHA 照算照填進指針），然後
+  `docker restart <name>` 同一顆（掛載不變、image 不變，唯一的變因是模板位元組）。
+  檔名會說謊（v8 路徑裝 v9 內容），以指針註解＋水印為準；回滾＝還原兩檔＋重啟。
+- 只有「容器本來就是 compose 建的」才走 compose 重建。
+
+驗收：重啟後 `{"answer": B}` 探針回 `{"answer": true}` 即吃到；
+SGLang 載入約數分鐘，期間 fast lane 暫靠 5090＋5094。

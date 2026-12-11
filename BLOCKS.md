@@ -54,7 +54,7 @@
 16. high 獨立推理等級（independent high effort）：high 不再併入 xhigh，
     擁有獨立指令。路由正常，品質差異未經量測。狀態：未證實，參考用。
 
-## v7 新增一項（現行預設版本）
+## v7 新增一項（歷史版本；現行預設見 v9）
 
 17. 條件式輸出契約（conditional output contract）：最後一則使用者訊息含
     `json` 且無工具呼叫時，於 system 尾端附加 7 條 JSON 輸出規則
@@ -81,6 +81,37 @@
     四輪無任何一題穩定失敗（至少過一次：89／89）；59 分是協議稅非智力分。
     basalt 另省記憶體、同卡可上更大徑位（數字待補）。
     狀態：有效（包裝層，規則層沿用 v8 證據）。
+20. 工具流程紀律（v9；no-pit-deepseek v1.6 可移植子集。觸發條件：有工具即上，不另設觸發）：
+    開工前列清單（plan-first）、先查後動（check-before-act）、不重打完工 call
+    （call checklist：每輪新 call 或收尾，卡住停報）、收齊 N 件才交卷
+    （no premature final）。
+    100 v1.2 tools 失敗 12 題子集：v9 8/12（turn-limit 5 題全翻：HTOL-014、
+    R4T-01、R8T-03、TOL-011、TOL-012 轉 PASS；R4T-05、R5T-05 翻紅）。
+    v9.1 同子集 10/12（R2T-04、HTOL-010 翻紅，手工重放軌跡全對）。
+    狀態：有效（打轉類全滅；殘留 R2T-04／HTOL-010 換錯法，v9.1 追加條款處理，見 21）。
+21. 保真規則（v9；跟 JSON／工具契約走；verbatim 觸發：exactly as written／
+    一字不差／逐字也點燃）：
+    識別字一字不差（「user」不是「users」）、工具數值逐字引（id 維持整數）、
+    request 原話優先、success 訊號要翻譯成任務值、算術雙算（recompute once）、
+    逐字複製含空白；工具格式區另加參數一字不差＋首需優先（第一個 call 對
+    第一個需求，不跳步）。
+    HTOL-010 全程重放：list_active → query_db(table="user", id=2 整數) →
+    {"name": "Cy"} 全對；跳步＋複數化（query_db table="users"）消失。
+    HDF-002（3,1,2 逐字重排）v9.1 觸發後全對。HTOL-005 佔位符 B→true
+    （單題 3/3；全跑子集內 0/2，抖動見下）。
+    狀態：有效。
+22. 骨架佔位符解讀（v9.1→v9 定版；附在 JSON 契約第 8 條）：
+    裸 B／N／S 是型別不是值（boolean／number／string），填正確型別，
+    禁原樣照抄（照抄即非法 JSON）。HTOL-005（{"answer": B}→{"answer": true}）
+    單題翻紅。注意與 verbatim 的先後：先解讀佔位符，再逐字。
+    狀態：有效（單題）；全跑子集內翻轉屬引擎非確定性（見下「已知抖動」）。
+
+## 已知抖動（pass@1 僅供快照，發布口徑 pass@3）
+
+同 seed 同參數跨跑會翻轉（R2T-04／HDF-002／HTOL-005／IMG-006／SPD-64000
+在重跑中互有翻轉；HTOL-005 單獨連打 3/3 全對、全跑子集內 0/2）。
+seed 壓不住 MTP 推測解碼的非確定性。模板解决的是系統性全滅
+（turn-limit 集群、JSON 圍欄），零星翻轉屬引擎，不屬模板。
 
 ## 不予收錄
 

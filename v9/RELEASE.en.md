@@ -34,8 +34,9 @@ Qwen3.8 Jinja, ninth edition (v9).
   one autoregressive stream at one speed — thinking doesn't slow per-token rate,
   it only spends token budget first; `enable_thinking: false` is ignored by this model).
 - TTFT for short prompts ~0.9s. Basalt-era same card: TTFT 14s (KV choked, not the card).
-- 5090 single-32G reference: decode ~65 tok/s (measured with live fast-lane traffic, floor value);
-  6K-token prefill 1303 tok/s.
+- 5090 single-32G (shared with live lane traffic; reference only, same below): decode 26–66 tok/s (swings with concurrency);
+  prefill 1437 tok/s (3.5K small prompt); TTFT ~1–2s server-side,
+  but clients queue when parallel-2 saturates (observed a 60s wait).
 - Single GPU beats split dual-GPU for smoke (1.6s vs 2.8s; cross-card sync overhead).
 
 ## v9 effect (scores, 100 v1.2 / v0.1, harness params fixed, seed 42)

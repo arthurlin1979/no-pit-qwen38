@@ -74,7 +74,7 @@ basalt (NVFP4-DQ6_K, 89 questions): bare 59 → template 85 → auto-JSON 87 (ti
 | config | prefill | decode | TTFT short prompt |
 |---|---|---|---|
 | 5060 single 16G (RAM spill) | ~1200 tok/s (32K 29s → 192K 163s, linear) | 39–46 tok/s (reasoning and answer share one stream) | 0.9s |
-| 5090 single 32G (reference, with live lane traffic) | 1303 tok/s (6K) | ~65 tok/s | — |
+| 5090 single 32G (shared with live lane traffic; reference only) | 1437 tok/s (3.5K small prompt) | 26–66 tok/s (depends on concurrency) | ~1–2s server-side (queues when parallel-2 saturates; 60s observed) |
 | basalt-era same card (5060) | — | — | 14s (KV choked) |
 
 ## Changes (project modifications only)

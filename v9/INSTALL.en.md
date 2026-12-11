@@ -1,7 +1,7 @@
 # v9 install (readable by AI and humans)
 
-> Applies to: the v9 template on four engines. Learn which entry point your engine reads — the wrong procedure fails silently.
-> Status: Strata verified (5090/5094/5060); oMLX procedure confirmed, reload verified; LM Studio files placed (takes effect on next load); basalt inferred (no basalt left in the fleet to test against).
+> Applies to: the v9 template on five engines. Learn which entry point your engine reads — the wrong procedure fails silently.
+> Status: Strata verified (5090/5094/5060); oMLX verified (reload＋probe); LM Studio files placed (takes effect on next load); Pennyroyal verified (5092, same-container swap＋restart); basalt inferred (no basalt left in the fleet to test against).
 
 ## 0. First understand: one template, four entry points
 
@@ -10,7 +10,8 @@
 | Strata | pack's `tokenizer/chat_template.jinja` (external file) | Overwrite the file | Restart the service (`--stop` then start; `--restart` is a no-op when choices are unchanged) |
 | basalt (full steps: `INSTALL-basalt.en.md`, untested) | Inside the `.basalt` file (`tokenizer/chat_template.jinja` section) | Patch the pack itself (append same-named section at the tail ＋ fix the header; see v8.1/INSTALL-basalt.md, same steps with the v9 template) | Restart; verify with `/props` (a fallback to the built-in template is silent) |
 | LM Studio | Model dir's `chat_template.jinja` (external file) | Overwrite the file | Takes effect on next model load (zero risk while idle) |
-| oMLX | The `chat_template` key inside `tokenizer_config.json` (**NOT** the standalone `.jinja` in the model dir — that one is decoration) | Back up the json → set the `chat_template` key → save | Restart oMLX (`omlx-cli restart`; models load on demand) |
+| oMLX | The `chat_template` key inside `tokenizer_config.json` (**NOT** the standalone `.jinja` in the model dir — that one is decoration) | Back up the json → set the `chat_template` key → save | Restart oMLX (models load on demand; HTOL probe decides) |
+| Pennyroyal (SGLang / Docker, 5092 verified) | In-container path (three bind-mounted host files); entry is the `chat-template.sh` pointer ＋ SHA check | Same-container content swap → restart same container (no compose — the compose file is an older generation and would downgrade) | Pointer SHA matches ＋ HTOL probe |
 
 ## 1. Strata (verified: 5090/5094/5060, UD-Q4_K_XL)
 
@@ -55,7 +56,7 @@ head -1 chat_template.jinja   # strict-v9
 - The 27B shares the Qwen tool-call family (`<tool_call><function=>` XML), so v9 carries over;
   27B-specific verification runs are still pending.
 
-## 4. oMLX (procedure confirmed; Mac Studio, mac-qwen3.8 = Uncensored-oQ5e-mtp)
+## 4. oMLX (verified; Mac Studio, mac-qwen3.8 = Uncensored-oQ5e-mtp)
 
 ```bash
 python3 - <<'EOF'
@@ -70,4 +71,30 @@ EOF
 ```
 
 - Key trap: NEVER settle for swapping the standalone `.jinja` in the model dir — oMLX does not read it (verified: swapped, still copied `{"answer": B}` verbatim).
-- Verify: same placeholder probe must answer `{"answer": true}`.
+- Verify: same placeholder probe must answer `{"answer": true}` (verified).
+
+## 5. Pennyroyal (SGLang / Docker; 5092 verified, pennyroyal-v321-tuned)
+
+Three pieces, miss one and it refuses to start or silently serves the old template:
+1. Template proper: host `~/pennyroyal/templates/froggeric-v22.5-arthur-strict-v9.jinja`
+   (byte-identical v9; watermark `strict-v9`).
+2. Pointer `~/pennyroyal/templates/chat-template.sh`: the `CHAT_TEMPLATE` path AND the
+   hard-coded SHA must both name the new file (one wrong char and the entrypoint refuses;
+   that gatekeeper beats a silent wrong-template run any day).
+   The doubled `templates/templates` path is intentional: it resolves *inside* the container
+   (`/opt/pennyroyal/configs/pennyroyal/templates/...`), where all three files are bind-mounted.
+3. Compose mount: mirror an existing v6/v6.2/v8 entry for the v9 file
+   (`read_only`, `create_host_path: false` — copy verbatim).
+
+Critical choice (paid for in blood, 2026-12-12):
+- A hand-built container (like this one, `docker run --name`, image v3.2.1) must NOT go through
+  `docker compose up`: the compose file is one generation behind (default image v3.1.7, a downgrade;
+  different serve script), and a new container name fights the old one over `:8082`.
+- Correct move: same-container in-place swap — overwrite the already-mounted template path
+  with the v9 bytes (keep `.bak-real-*`), point the SHA at it, then
+  `docker restart <name>` (mounts unchanged, image unchanged, the only delta is template bytes).
+  The filename lies (v8 name, v9 content); the pointer comment says so; rollback = restore both files, restart.
+- Compose rebuild only if the container was compose-built in the first place.
+
+Verify: after restart, `{"answer": B}` probes must answer `{"answer": true}`;
+SGLang takes minutes to load, fast lane stands on 5090 and 5094 meanwhile.

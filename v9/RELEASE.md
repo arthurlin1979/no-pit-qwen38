@@ -49,8 +49,9 @@ Qwen3.8 Jinja 第九版（v9）。
   同速——思考不拖慢每 token 速度，只先佔 token 預算；`enable_thinking: false`
   本模型不認，照想）。
 - TTFT 短問約 0.9 秒。對照 basalt 時代同卡：TTFT 14 秒（KV 被壓爆，非卡慢）。
-- 5090 單 32G 參考：解碼 ~65 tok/s（fast lane 有別人時測的，下限值）；
-  6K prompt prefill 1303 tok/s。
+- 5090 單 32G（與 lane 流量共用，供參考，下同）：解碼 26–66 tok/s（波動大，看併發）；
+  prefill 1437 tok/s（3.5K 小 prompt）；TTFT server 端約 1–2 秒，
+  但併發打滿時 client 端會排隊（實測排過 60 秒才輪到）。
 - 單卡反而比雙卡 split 快（smoke：單卡 1.6 秒 vs 雙卡 2.8 秒；跨卡同步開銷）。
 
 ## v9 效益（分數面，100 v1.2／v0.1，harness 參數固定 seed 42）
