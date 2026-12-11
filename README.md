@@ -4,13 +4,9 @@
 
 ![鎮站之鳥](assets/pet.jpg)
 
-> 🆕 v9 上線：v8 規則全留，新增工具流程紀律＋保真規則（deepseek v1.6 可移植子集），
-> Strata 請用 v9（5090／5094／5060 已上，100 v1.2 全量 88/100）。見 [v9 版自述](./v9/RELEASE.md)。
-> 🆕 v8.1 上線：v8 規則不動，為 basalt 包裝（模板包進 `.basalt` pack）。
-> Strata 請用 v9，basalt 請用 v8.1。見 [v8.1 版自述](./v8.1/RELEASE.md)。
-> 🆕 v8 上線（2026-11-17）：v7＋觸發覆蓋擴大（JSON 骨架／中文句式／有工具後半段），
-> EXT-036＋EXT-044 由 FAIL 轉 PASS。見 [v8 版自述](./v8/RELEASE.md)。
-> v7（2026-10-26）仍保留。
+> 🆕 現行版本：Strata 請用 **v9**（5090／5094／5060 已上，100 v1.2 全量 **88/100**）；
+> basalt 請用 v8.1（模板包在 `.basalt` pack）。歷史版本：v8／v7 保留，見下表。
+> 詳見 [v9 版自述](./v9/RELEASE.md)（Strata）與 [v8.1 版自述](./v8.1/RELEASE.md)（basalt）。
 
 本專案用於改善 Qwen3.8 系列模型的輸出模板（chat template）。Qwen3.8
 模型能力優秀，但格式遵循（format following）不穩定：量化（quantization）
@@ -47,19 +43,35 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | 硬體 | 模型 | 量化 | 推理引擎 |
 |---|---|---|---|
 | RTX PRO 6000 | Qwen3.8-Next-Flash uncensored-modelopt | NVFP4（去審查版，uncensored） | SGLang v3.0.1 |
-| RTX 5090（5090） | Qwen3.8-Next-Flash | IQ3_S（Strata 驗證，114 85／89） | Strata |
-| RTX 5090（5094） | Qwen3.8-Next-Flash | UD-IQ4_XS-v31（Strata 驗證，114 88／89，house 94／110） | Strata |
-| RTX 5060 Ti 16G | Qwen3.8-Next-Flash | IQ2_XS | Strata |
-| Mac Studio（oMLX） | Jundot OQ4-mtp | OQ4 | oMLX |
-| Mac Studio（LM Studio） | Qwen3.8-27B（含 JonathanColetti 去審查版，uncensored） | Q6_K／IQ4_XS | LM Studio |
+| RTX 5090（5090） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100） | Strata |
+| RTX 5090（5094） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，114 子集 10／10） | Strata |
+| RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100；單卡＋RAM spill） | Strata |
+| Mac Studio（oMLX） | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5（v9 已上，HTOL-005 驗過） | oMLX |
+| Mac Studio（LM Studio） | Qwen3.8-27B（含 JonathanColetti 去審查版，uncensored） | Q6_K／IQ4_XS（v9 已就位，待載入生效） | LM Studio |
+| Mac Studio（oMLX） | Jundot OQ4-mtp（歷史配置） | OQ4 | oMLX |
 | Mac Studio（LM Studio，對照組） | Qwen3.6-35B | Q6_K | LM Studio |
 
-JSON 紀律複驗（114 子集 7 題）：v7 格式類錯誤歸零（6/7）；v8 補上觸發死角後 7/7 全過（EXT-036、EXT-044 由 FAIL 轉 PASS，5094 UD-IQ4_XS-v31 實測）。
+## 實測成績（測試 harness：100 v1.2／v0.1，temp 1.0、seed 42；pass@1 為快照，發布口徑 pass@3）
 
-v9 實測（UD-Q4_K_XL，Strata，100 v1.2 全量）：5094 v9 **88/100**（ability 74＋code 9＋speed 5）；裸奔對照（5060，同卷）64/100。v9 子集（tools 失敗 12 題）：8/12；v9.1 同子集 10/12（R2T-04、HTOL-010 翻紅，手工重放軌跡全對）；v9.2 佔位符規則使 HTOL-005 單題 3/3 全過。殘留多為語義錯（看圖／純算）與同 seed 跨跑抖動（pass@1 僅供快照，發布用 pass@3）。
-速度（5060 單 16G）：prefill 穩定 ~1200 tok/s（32K 29 秒→192K 163 秒，線性）；解碼 39–46 tok/s（思考與正文同速）；TTFT 短問 0.9 秒（basalt 時代同卡 14 秒）。詳見 [v9 版自述](./v9/RELEASE.md)。
+| 卷 | 裸奔（無合約） | v9 | 差值 |
+|---|---|---|---|
+| v0.1 經典卷（105） | 74（60+10+4，5060） | **101**（86+10+5，5060） | +27（ability 60→86） |
+| 100 v1.2（100） | 64（51+9+4，5060） | **88**（74+9+5，5094；5060 同分） | +24（ability 51→74） |
 
-basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 → pack 內模板 85／89 → 模板＋伺服器自動 JSON 87／89（追平 Strata）。59 分是協議稅不是智力分；四輪跑下來無任何一題穩定失敗（至少過一次：89／89）。詳見 [v8.1 版自述](./v8.1/RELEASE.md)。
+搬回的是格式分（28 題 JSON 圍欄）＋工具打轉（20 個 turn-limit／miscall）。
+殘留：語義錯（看圖／純算）、code 功能錯（模型智力，模板外）；
+零星翻轉（同 seed 跨跑：HTOL-005 單題 3/3、全跑 0/2）屬引擎骰子。
+子集：5090 v8（Q033–Q042）10/10；5094 v9 tools 12 題 8/12→v9.1 同子集 10/12。
+歷史：114 子集 v7 6/7→v8 7/7（EXT-036、EXT-044 翻紅）；
+basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（追平 Strata）。
+
+### 速度（UD-Q4_K_XL，Strata，server 端實測）
+
+| 配置 | prefill | 解碼 | TTFT 短問 |
+|---|---|---|---|
+| 5060 單 16G（RAM spill） | ~1200 tok/s（32K 29 秒→192K 163 秒，線性） | 39–46 tok/s（思考與正文同速） | 0.9 秒 |
+| 5090 單 32G（參考值，含 lane 流量） | 1303 tok/s（6K） | ~65 tok/s | — |
+| basalt 時代同卡（5060） | — | — | 14 秒（KV 被壓爆） |
 
 ## 修改內容（僅列本專案的變更）
 
@@ -85,6 +97,10 @@ basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 �
   中文句式（只輸出／僅輸出／僅包含／只回傳／僅回傳／輸出以下／回傳以下）；
   有工具對話在已有 tool 結果後半段也上契約（首輪不動）。另加 CODE 契約
   （程式碼題）與必填參數禁空字串。工具題與普通對話保護照舊。
+* v9 新增三組：工具流程紀律（開工前列清單、不重打完工 call、收齊 N 件才交卷、
+  卡住停報）；保真規則（識別字一字不差、數值逐字引、request 原話、success 翻譯、
+  算術雙算、逐字複製）；verbatim 觸發（exactly as written／一字不差／逐字）＋
+  骨架佔位符解讀（裸 B／N／S 是型別不是值）。工具格式區另加參數一字不差與首需優先。
 
 各區塊詳細說明與實證狀態請見 [BLOCKS.md](./BLOCKS.md)。
 
@@ -103,22 +119,21 @@ basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 �
 # Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094／5060，Strata ≥0.2.13.1），用 v9
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # 先備份原檔，並核對第一行浮水印是 strict-v9（舊版 strict-v8／v9.1／v9.2 見該檔 .bak）
-systemctl --user restart strata-qwen38-udq4
-# 四引擎完整手順見 v9/INSTALL.md（含 basalt 推測版、LM Studio、oMLX 内嵌模板坑）
+# 重啟必須 --stop 再起（--restart 在 choices 相同時是 no-op）；附上三旗＋key 隔離；5060 另加 --gpu 0 --parallel 1，見 v9/INSTALL.md
 # UD-IQ4_XS-v31 同理（pack 名換成 unsloth-ud-iq4_xs-v31；另需 STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1，不開 prefill 慢一半）
-# 不同 pack 各放各的：iq3_s、unsloth-ud-iq4_xs-v31 的 tokenizer 目錄是獨立的，換一台不會動到另一台
-# basalt（主力之一）：模板包進 pack，不能直接覆寫檔案，用 v8.1，見 v8.1/INSTALL-basalt.md
-# vLLM
-vllm serve <model> --chat-template ./v8/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
-# SGLang（注意：0.5.x 版會忽略模型目錄內模板，須顯式指定）
-python -m sglang.launch_server --model-path <model> --chat-template ./v8/chat_template.jinja
-# llama.cpp
-llama-server -m <model.gguf> --jinja --chat-template-file ./v8/chat_template.jinja
+# 不同 pack 各放各的 tokenizer 目錄是獨立的，換一台不會動到另一台
+# basalt：模板包進 pack，不能直接覆寫檔案，用 v9-basalt，見 v9/INSTALL-basalt.md
+# vLLM（模板改 v9）
+vllm serve <model> --chat-template ./v9/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
+# SGLang（注意：0.5.x 版會忽略模型目錄內模板，須顯式指定；模板改 v9）
+python -m sglang.launch_server --model-path <model> --chat-template ./v9/chat_template.jinja
+# llama.cpp（模板改 v9）
+llama-server -m <model.gguf> --jinja --chat-template-file ./v9/chat_template.jinja
 ```
 
-### LM Studio（兩種裝法，2026-11-17 已驗）
+### LM Studio（兩種裝法；v9 已就位，待下次載入生效）
 
-1. 模型目錄法（GGUF 目錄，如 `bartowski/*`、`unsloth/*`）：備份後覆寫目錄內 `chat_template.jinja`，下次載入生效（已驗 v6.2→v8）。
+1. 模型目錄法（GGUF 目錄，如 `bartowski/*`）：備份原檔，覆寫目錄內 `chat_template.jinja` 為 v9，下次載入生效。
 2. 單模型 JSON 覆寫法：`~/.lmstudio/.internal/user-concrete-model-default-config/<publisher>/<repo>/<file>.gguf.json` 的 `load.fields` 加 `llm.load.promptTemplate`（全文貼入＋`stopStrings: []`，少了它 LM Studio 會靜默 fallback，見 v7 血淚）。改完 `lms unload`＋`lms load`（或下次載入）。
 
 ### Pennyroyal（SGLang，2026-11-17 已驗：5092 Qwen3.8 NVFP4）
@@ -140,9 +155,24 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 # 驗：無關鍵字 JSON 測試回 raw 即吃到；注意檔名別疊字（templates/ 只寫一次前綴）
 ```
 
-### oMLX（2026-11-17 已驗，不用重啟）
+### oMLX（Mac，mac-qwen3.8 已上 v9）
 
-覆寫模型目錄 `chat_template.jinja` 即生效（per-request 讀模板，server PID 不變也吃到；v7 備份留著）。例：`~/.omlx/models/Jundot/Qwen3.8-Flash-Next-oQ4e-mtp/chat_template.jinja`。
+⚠️ oMLX 不讀模型目錄裡的獨立 `chat_template.jinja`（那只是擺設），吃的是
+`tokenizer_config.json` 內嵌的 `chat_template` 鍵。覆寫獨立檔靜默無效。
+
+```bash
+python3 - <<'EOF'
+import json, shutil
+p = ~/.omlx/models/mlx-community/Qwen3.8-Flash-Next-Uncensored-oQ5e-mtp/tokenizer_config.json
+shutil.copy(p, p + '.bak-pre-v9')
+d = json.load(open(p))
+d['chat_template'] = open('/path/to/no-pit-qwen38/v9/chat_template.jinja', encoding='utf-8').read()
+json.dump(d, open(p, 'w'), indent=2)
+EOF
+# 重啟 oMLX（模型隨叫隨載）；驗：HTOL 式探針（裸 B 佔位 → 填布林值）回正確才算吃到
+```
+
+舊版对照：`~/.omlx/models/Jundot/Qwen3.8-Flash-Next-oQ4e-mtp/chat_template.jinja` 時代的做法（直接覆寫）已失效，勿用。
 
 舊版對照：格式遵循良好的模型請使用 `./v6/chat_template.jinja`。
 
@@ -154,27 +184,14 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 * `v7/`：v7 成品＋與 v6.2 的差異比對（`v7_vs_v62.diff`）＋版自述（`RELEASE.md`）
 * `v8/`：v8 成品（Strata 現行預設）＋與 v7 的差異比對（`v8_vs_v7.diff`）＋版自述（`RELEASE.md`，含適用版本釘死）
 * `v8.1/`：v8.1 成品（basalt 專用，現行預設；規則與 v8 相同）＋版自述（`RELEASE.md`）＋basalt 安裝章節（`INSTALL-basalt.md`，中英版）
+* `v9/`：v9 成品（Strata／LM Studio／oMLX 現行預設）＋與 v8 的差異比對（`v9_vs_v8.diff`）＋版自述（`RELEASE.md` 中英）＋四引擎安裝章節（`INSTALL.md`、`INSTALL-basalt.md`，皆中英版）
 * `lab/strict-v6.1.jinja`：已退役的 v6.1 實驗草稿
 
-## 實測速度
+## 歷史速度（舊引擎／舊量化，僅供對照；現行數字見上文〈實測成績〉）
 
-5060 Ti 16G（IQ2_XS，Strata），110 題完整跑（Ability 100 + Think-off 10，2026-10-19）：
-
-| 實測項 | 數值 |
-|---|---|
-| 110 題生成速度（中位數） | 51.0 tok/s |
-| 110 題生成速度（平均） | 47.2 tok/s |
-| 區間 | 7.8 – 72.3 tok/s |
-| JSON 紀律複驗（7 題）延遲 | 4–8s |
-
-5094 RTX 5090（UD-IQ4_XS-v31＋v8，Strata 0.2.13.1／engine 0.1.59.1，2026-11-17）：
-
-| 實測項 | 數值 |
-|---|---|
-| 114（ability 89） | 88／89（唯一真錯 EXT-030，跨模型硬題） |
-| house 100＋10 | 94／110（Ability 85＋Agent 9／10；A07 部分完成 5／10） |
-| 128K 冷讀 prefill | 約 5500 tok/s（Q5_0 需 `STRATA_PF_FUSED_Q50=1`，否則慢一半） |
-| 暖 decode（短回） | 約 150～270 tok/s |
+5060 Ti 16G（IQ2_XS，Strata，110 題完整跑，2026-10-19）：中位數 51.0 tok/s，平均 47.2 tok/s，區間 7.8–72.3 tok/s。
+5094 RTX 5090（UD-IQ4_XS-v31＋v8，2026-11-17）：114 ability 88／89；house 94／110；
+128K 冷讀 prefill 約 5500 tok/s；暖 decode（短回）約 150～270 tok/s。
 
 歡迎提出改進建議（Pull Request）。
 

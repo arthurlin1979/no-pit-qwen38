@@ -4,12 +4,9 @@
 
 ![House bird](assets/pet.jpg)
 
-> 🆕 v9 out: all v8 rules kept, new tool-flow discipline＋fidelity rules (portable subset of deepseek v1.6),
-> Strata → v9 (live on 5090/5094/5060, full 100 v1.2 at 88/100). See the [v9 release notes](./v9/RELEASE.en.md).
-> 🆕 v8.1 out: v8 rules unchanged, repackaged for basalt (template embedded
-> inside the `.basalt` pack). Strata → v9, basalt → v8.1. See the [v8.1 release notes](./v8.1/RELEASE.en.md).
-> 🆕 v8 out (2026-11-17): v7＋expanded triggers (JSON skeleton / Chinese phrasings / post-tool half)＋CODE contract＋no-empty-params,
-> EXT-036＋EXT-044 FAIL→PASS. See the [v8 release notes](./v8/RELEASE.en.md).
+> 🆕 Current: Strata → **v9** (live on 5090/5094/5060, full 100 v1.2 at **88/100**);
+> basalt → v8.1 (template embedded in the `.basalt` pack). History: v8 / v7 retained, see table below.
+> See the [v9 release notes](./v9/RELEASE.en.md) (Strata) and [v8.1 release notes](./v8.1/RELEASE.en.md) (basalt).
 > v7 (2026-10-26) retained.
 
 This project improves the output templates (chat template) of the Qwen3.8
@@ -50,34 +47,35 @@ All targets are Qwen3.8-Next-Flash; Qwen3.6-35B serves as a large-parameter cont
 | Hardware | Model | Quantization | Engine |
 |---|---|---|---|
 | RTX PRO 6000 | Qwen3.8-Next-Flash uncensored-modelopt | NVFP4 (uncensored) | SGLang v3.0.1 |
-| RTX 5090 (host 5090) | Qwen3.8-Next-Flash | IQ3_S (Strata-verified, 114: 85/89) | Strata |
-| RTX 5090 (host 5094) | Qwen3.8-Next-Flash | UD-IQ4_XS-v31 (Strata-verified, 114: 88/89, house 94/110) | Strata |
-| RTX 5060 Ti 16G | Qwen3.8-Next-Flash | IQ2_XS | Strata |
-| Mac Studio (oMLX) | Jundot OQ4-mtp | OQ4 | oMLX |
-| Mac Studio (LM Studio) | Qwen3.8-27B (incl. JonathanColetti uncensored) | Q6_K / IQ4_XS | LM Studio |
+| RTX 5090 (host 5090) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100) | Strata |
+| RTX 5090 (host 5094) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, 114 subset 10/10) | Strata |
+| RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100; single GPU＋RAM spill) | Strata |
+| Mac Studio (oMLX) | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5 (v9 live, HTOL-005 verified) | oMLX |
+| Mac Studio (LM Studio) | Qwen3.8-27B (incl. JonathanColetti uncensored) | Q6_K / IQ4_XS (v9 staged, takes effect on next load) | LM Studio |
+| Mac Studio (oMLX) | Jundot OQ4-mtp (historical config) | OQ4 | oMLX |
 | Mac Studio (LM Studio, control) | Qwen3.6-35B | Q6_K | LM Studio |
 
-JSON discipline re-test (7-item subset of suite 114): v7 eliminates all
-format-class errors (6/7); v8 closes the trigger gaps for 7/7
-(EXT-036, EXT-044 FAIL→PASS, measured on 5094 UD-IQ4_XS-v31).
+## Measured scores (bench harness: 100 v1.2 / v0.1, temp 1.0, seed 42; pass@1 is a snapshot, publish with pass@3)
 
-v9 measured (UD-Q4_K_XL, Strata, full 100 v1.2): **88/100** on 5094 v9
-(ability 74＋code 9＋speed 5) vs 64/100 naked on 5060. v9 tool-fail subset
-(12 questions): 8/12; v9.1 same subset 10/12 (R2T-04, HTOL-010 flipped,
-hand-replayed trajectories fully correct); v9.2 placeholder rule flips
-HTOL-005 single probes 3/3 (0/2 inside subsets — same-seed cross-run flips,
-see below). Remainder is mostly semantic (vision/counting) plus same-seed
-cross-run flips (pass@1 is a snapshot; publish with pass@3). Speed (5060 single 16G):
-steady ~1200 tok/s prefill (32K in 29s → 192K in 163s, linear); decode 39–46 tok/s
-(reasoning and answer share one stream, one speed); TTFT ~0.9s for short prompts
-(basalt-era same card: 14s). See the
-[v9 release notes](./v9/RELEASE.en.md).
+| suite | naked (no contract) | v9 | delta |
+|---|---|---|---|
+| v0.1 classic (105) | 74 (60+10+4, 5060) | **101** (86+10+5, 5060) | +27 (ability 60→86) |
+| 100 v1.2 (100) | 64 (51+9+4, 5060) | **88** (74+9+5, 5094; 5060 same) | +24 (ability 51→74) |
 
-basalt measured (5060 Ti 16G, NVFP4-DQ6_K, 89 ability questions): bare
-59/89 → in-pack template 85/89 → template + server auto-JSON 87/89
-(ties Strata). The 59 is protocol tax, not intelligence; across four runs
-no question failed consistently (at least one pass: 89/89). See the
-[v8.1 release notes](./v8.1/RELEASE.en.md).
+What came back is format points (28 fenced-JSON questions) and tool looping (20 turn-limit/miscall).
+Remainder: semantic (vision/counting), code-functional (model intelligence, out of template scope);
+scattered flips across same-seed reruns (HTOL-005: 3/3 single probes, 0/2 inside subsets) are engine dice.
+Subsets: 5090 v8 (Q033–Q042) 10/10; 5094 v9 12 tool questions 8/12 → v9.1 same subset 10/12.
+History: 114 subset v7 6/7 → v8 7/7 (EXT-036, EXT-044 flipped);
+basalt (NVFP4-DQ6_K, 89 questions): bare 59 → template 85 → auto-JSON 87 (ties Strata).
+
+### Speed (UD-Q4_K_XL, Strata, server-side measured)
+
+| config | prefill | decode | TTFT short prompt |
+|---|---|---|---|
+| 5060 single 16G (RAM spill) | ~1200 tok/s (32K 29s → 192K 163s, linear) | 39–46 tok/s (reasoning and answer share one stream) | 0.9s |
+| 5090 single 32G (reference, with live lane traffic) | 1303 tok/s (6K) | ~65 tok/s | — |
+| basalt-era same card (5060) | — | — | 14s (KV choked) |
 
 ## Changes (project modifications only)
 
@@ -108,6 +106,12 @@ so verify it before loading.
   conversations also gets the contract (first turn untouched). Plus a CODE
   contract (code-only tasks) and a ban on empty-string required params.
   Tool-format protections unchanged.
+* v9 adds three groups: tool-flow discipline (list needs before acting, never repeat a finished call,
+  gather all N inputs before answering, stop and report when stuck); fidelity rules
+  (identifiers verbatim, numbers verbatim, request wording, success translated, double-check arithmetic,
+  exact copy); verbatim triggers （exactly as written／一字不差／逐字） and skeleton-placeholder
+  reading (bare B/N/S is a type, not a value). Plus arg-name fidelity and first-need-first
+  inside the tool-format block.
 
 Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 
@@ -142,7 +146,7 @@ llama-server -m <model.gguf> --jinja --chat-template-file ./v8/chat_template.jin
 
 ### LM Studio (two verified methods, 2026-11-17)
 
-1. Model-directory method (GGUF dirs such as `bartowski/*`, `unsloth/*`): back up, then overwrite `chat_template.jinja`; takes effect on next load (verified v6.2→v8).
+1. Model-directory method (GGUF dirs such as `bartowski/*`): back up, then overwrite `chat_template.jinja` with v9; takes effect on next load.
 2. Per-model JSON override: in `~/.lmstudio/.internal/user-concrete-model-default-config/<publisher>/<repo>/<file>.gguf.json`, add `llm.load.promptTemplate` under `load.fields` (paste full text＋`stopStrings: []` — without it LM Studio silently falls back; see the v7 lesson). Then `lms unload`＋`lms load` (or next load).
 
 ### Pennyroyal (SGLang, verified 2026-11-17: 5092 Qwen3.8 NVFP4)
@@ -164,9 +168,11 @@ docker compose -f /home/arthur/pennyroyal/docker/pennyroyal/compose.yaml up -d
 # Verify: a keyword-less JSON test returning raw means it took. Watch out for doubled filename prefixes (write templates/ only once).
 ```
 
-### oMLX (verified 2026-11-17, no restart needed)
+### oMLX (Mac, mac-qwen3.8 on v9)
 
-Overwriting the model directory's `chat_template.jinja` takes effect immediately (per-request template read; server PID unchanged and picked up; keep the v7 backup). Example: `~/.omlx/models/Jundot/Qwen3.8-Flash-Next-oQ4e-mtp/chat_template.jinja`.
+⚠️ oMLX does NOT read the model directory's standalone `chat_template.jinja` (that file is decoration);
+it uses the `chat_template` key embedded in `tokenizer_config.json`. Overwriting the standalone file is silently ignored —
+verified by test (it kept copying `{"answer": B}` verbatim). See `v9/INSTALL.md` for the exact procedure.
 
 Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 
@@ -177,10 +183,11 @@ Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 * `v6.2-alt/`: experimental reference build
 * `v7/`: v7 build + diff vs v6.2 (`v7_vs_v62.diff`) + release notes (`RELEASE.en.md`)
 * `v8/`: v8 build (Strata current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
-* `v8.1/`: v8.1 build (basalt-only, current default; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
+* `v8.1/`: v8.1 build (basalt-only; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
+* `v9/`: v9 build (Strata / LM Studio / oMLX current default) + diff vs v8 (`v9_vs_v8.diff`) + release notes (`RELEASE.md`, EN: `RELEASE.en.md`) + four-engine install guides (`INSTALL.md`, `INSTALL-basalt.md`, EN versions of both)
 * `lab/strict-v6.1.jinja`: retired v6.1 experiment draft
 
-## Measured speed
+## Measured speed (history: old engines/quants, reference only; current numbers under 〈Measured scores〉 above)
 
 RTX 5060 Ti 16G (IQ2_XS, Strata), full 110-question run (Ability 100 + Think-off 10, 2026-10-19):
 
