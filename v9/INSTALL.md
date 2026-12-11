@@ -9,7 +9,7 @@
 | 引擎 | 模板住哪 | 怎麼換 | 換完要做什麼 |
 |---|---|---|---|
 | Strata | pack 內 `tokenizer/chat_template.jinja`（外部檔） | 覆寫檔案 | 重啟服務（`--stop` 再起；`--restart` 在 choices 相同時是 no-op） |
-| basalt（推測，未實測） | 包在 `.basalt` 檔裡（`tokenizer/chat_template.jinja` 區段） | 改 pack 本體（檔尾附加同名區段＋改表頭，見 v8.1/INSTALL-basalt.md，同手順換 v9 模板） | 重啟；用 `/props` 驗（退回內建模板不報錯） |
+| basalt（完整手順見 `INSTALL-basalt.md`，未實測） | 包在 `.basalt` 檔裡（`tokenizer/chat_template.jinja` 區段） | 改 pack 本體（檔尾附加同名區段＋改表頭，見 v8.1/INSTALL-basalt.md，同手順換 v9 模板） | 重啟；用 `/props` 驗（退回內建模板不報錯） |
 | LM Studio | 模型目錄的 `chat_template.jinja`（外部檔） | 覆寫檔案 | 下次載入模型生效（閒置中換＝零風險） |
 | oMLX | `tokenizer_config.json` 內嵌的 `chat_template` 鍵（**不是**模型目錄那個獨立 `.jinja`，那只是擺設） | 備份 json → 改 `chat_template` 鍵的值 → 存檔 | 重啟 oMLX（`omlx-cli restart`；模型隨叫隨載） |
 

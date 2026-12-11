@@ -8,7 +8,7 @@
 | Engine | Where the template lives | How to swap | Then |
 |---|---|---|---|
 | Strata | pack's `tokenizer/chat_template.jinja` (external file) | Overwrite the file | Restart the service (`--stop` then start; `--restart` is a no-op when choices are unchanged) |
-| basalt (inferred, untested) | Inside the `.basalt` file (`tokenizer/chat_template.jinja` section) | Patch the pack itself (append same-named section at the tail ＋ fix the header; see v8.1/INSTALL-basalt.md, same steps with the v9 template) | Restart; verify with `/props` (a fallback to the built-in template is silent) |
+| basalt (full steps: `INSTALL-basalt.en.md`, untested) | Inside the `.basalt` file (`tokenizer/chat_template.jinja` section) | Patch the pack itself (append same-named section at the tail ＋ fix the header; see v8.1/INSTALL-basalt.md, same steps with the v9 template) | Restart; verify with `/props` (a fallback to the built-in template is silent) |
 | LM Studio | Model dir's `chat_template.jinja` (external file) | Overwrite the file | Takes effect on next model load (zero risk while idle) |
 | oMLX | The `chat_template` key inside `tokenizer_config.json` (**NOT** the standalone `.jinja` in the model dir — that one is decoration) | Back up the json → set the `chat_template` key → save | Restart oMLX (`omlx-cli restart`; models load on demand) |
 

@@ -37,6 +37,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
 | v8 | v7＋觸發死角＋程式碼題＋空參數禁令（需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
 | v8.1 | basalt 專用（現行預設；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
+| v9-basalt | basalt 專用（未實測；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
 | v9 | v8＋工具流程紀律＋保真規則（Strata 現行預設；UD-Q4_K_XL 在 5090／5094／5060 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
 
 ## 實測範圍

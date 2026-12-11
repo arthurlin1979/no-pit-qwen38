@@ -40,6 +40,7 @@ same rules, different packaging).
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
 | v8 | v7＋trigger gaps＋code tasks＋empty-param ban (needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
 | v8.1 | basalt-only (rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
+| v9-basalt | basalt-only (untested; rules byte-identical to v9, packaged the v8.1 way) | Same procedure as v8.1, v9 template (`INSTALL-basalt.md` EN+ZH) | `v9/` |
 | v9 | v8＋tool-flow discipline＋fidelity rules (Strata current default; UD-Q4_K_XL verified on 5090/5094/5060) | v8＋tool-flow discipline / fidelity rules / arg fidelity＋first-need-first / verbatim triggers / skeleton placeholders | `v9/` |
 
 ## Tested scope
