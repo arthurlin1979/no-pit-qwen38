@@ -1,0 +1,43 @@
+# v9 版自述
+
+Qwen3.8 Jinja 第九版（v9）。
+
+## 適用範圍（與 v8 相同）
+- 推理引擎：Strata v0.2.13.1（含）以上／engine 0.1.59.1（含）以上。
+- 模型：Unsloth `Qwen3.8-Flash-Next-GGUF`（UD-Q4_K_XL 在 5090／5094／5060 驗證；UD-IQ4_XS／IQ3_S 應直接相容，待測）。
+- v8 的全部規則原封不動；本版只加東西，不改舊觸發。
+
+## 新增（相對 v8，來源：no-pit-deepseek v1.6 的可移植子集）
+1. **Tool-flow discipline**（有工具即上，不另設觸發）：開工前列清單、先查後動、
+   不重打完工 call、每輪新 call 或收尾、卡住停報、收齊 N 件才交卷。
+   對應 v1.6：Call checklist／Check-before-act／Plan-first／No premature final。
+2. **Fidelity rules**（跟 JSON／工具契約走）：識別字一字不差、工具數值逐字引、
+   用 request 原話、success 訊號要翻譯成任務值、算術雙算、逐字複製含空白。
+   對應 v1.6：Verbatim-identifiers／Tool-result fidelity／Answer-from-spec／
+   Request-words-win／Recompute once／Whitespace-exact。
+3. **工具參數保真＋首需優先**（工具格式塊內，與 SERIAL 同級）：
+   參數名值照 schema 一字不差（單複數、數字型別）；第一個 call 對第一個需求。
+4. **Verbatim 觸發**：exactly as written／一字不差／逐字／verbatim 也點燃 fidelity
+  （治非 JSON 抄寫題，如 HDF-002 類重排）。
+5. **骨架佔位符**：裸 B／N／S 是型別不是值（boolean／number／string），
+   填正確型別，禁原樣照抄（照抄即非法 JSON，如 HTOL-005）。
+6. **不拿的**：Pending-list／Nth-reading／Enumerate（deepseek mock 專用語義）。
+
+## 研發過程（保留紀錄）
+- v9 初版：1＋2 上機（5094），tools 失敗 12 題中 8 題翻紅。
+- v9.1：加 3＋4，R2T-04、HTOL-010 翻紅（手工重放軌跡全對）。
+- v9.2：加 5，HTOL-005 單題翻紅（`{"answer": true}`）。
+- 定版：三段合併為 v9，模板水印即 `strict-v9`（中間版號不保留）。
+
+## 驗證
+- 5090 v8 子集（Q033–Q042＋SPD64）：10/10＋5/5（v8 基線）。
+- 5094 v9 子集（tools 失敗 12 題）：8/12；殘留 R2T-04／HTOL-010（換錯法）、HIMG／HMATH（語義）。
+- 100 v1.2 全量（5094 v9）：**88/100**（ability 74＋code 9＋speed 5）。
+- 5094 v9.1 子集（同 12 題）：10/12，僅剩 HIMG-009／HMATH-010（語義，範圍外）。
+- 5060 v9.2 子集（14 題，含佔位符／verbatim 目標）：R2T-04／HTOL-010／HDF-002／HOPS-004 過；
+  HTOL-005 單題 3/3 過、子集內 0/2（抖動，見下）。
+- 已知限制：同 seed 同參數跨跑會翻轉（R2T-04／HDF-002／HTOL-005／IMG-006／SPD-64000
+  在重跑中互有翻轉；單獨連打 HTOL-005 3/3 全對）。seed 壓不住引擎內部非確定性
+  （MTP 推測解碼），pass@1 僅供快照，發布口徑用 pass@3。
+- fleet 狀態：5090／5094／5060 皆 v9＋ESP＋undeclared=call＋PF_FUSED_Q50/F16；
+  5060 限 GPU0＋parallel 1。
