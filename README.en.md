@@ -124,6 +124,7 @@ Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # Back up the original first, and check the first-line watermark reads strict-v9 (older strict-v8/v9.1/v9.2 in .bak files)
 systemctl --user restart strata-qwen38-udq4
+# Full four-engine procedure: v9/INSTALL.md (incl. inferred basalt, LM Studio, the oMLX embedded-template trap)
 # UD-IQ4_XS-v31, same with pack name swapped to unsloth-ud-iq4_xs-v31; also needs STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1 (without it prefill halves)
 # Each pack has its own tokenizer dir: iq3_s and unsloth-ud-iq4_xs-v31 are independent; swapping one never touches the other
 # basalt (primary): template goes inside the pack — do NOT overwrite files; using v8.1, see v8.1/INSTALL-basalt.md

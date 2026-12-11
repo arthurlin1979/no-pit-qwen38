@@ -102,6 +102,7 @@ basalt 實測（5060 Ti 16G，NVFP4-DQ6_K，89 題 ability）：裸考 59／89 �
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # 先備份原檔，並核對第一行浮水印是 strict-v9（舊版 strict-v8／v9.1／v9.2 見該檔 .bak）
 systemctl --user restart strata-qwen38-udq4
+# 四引擎完整手順見 v9/INSTALL.md（含 basalt 推測版、LM Studio、oMLX 内嵌模板坑）
 # UD-IQ4_XS-v31 同理（pack 名換成 unsloth-ud-iq4_xs-v31；另需 STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1，不開 prefill 慢一半）
 # 不同 pack 各放各的：iq3_s、unsloth-ud-iq4_xs-v31 的 tokenizer 目錄是獨立的，換一台不會動到另一台
 # basalt（主力之一）：模板包進 pack，不能直接覆寫檔案，用 v8.1，見 v8.1/INSTALL-basalt.md
