@@ -67,7 +67,10 @@ v9 measured (UD-Q4_K_XL, Strata, full 100 v1.2): **88/100** on 5094 v9
 hand-replayed trajectories fully correct); v9.2 placeholder rule flips
 HTOL-005 single probes 3/3 (0/2 inside subsets — same-seed cross-run flips,
 see below). Remainder is mostly semantic (vision/counting) plus same-seed
-cross-run flips (pass@1 is a snapshot; publish with pass@3). See the
+cross-run flips (pass@1 is a snapshot; publish with pass@3). Speed (5060 single 16G):
+steady ~1200 tok/s prefill (32K in 29s → 192K in 163s, linear); decode 39–46 tok/s
+(reasoning and answer share one stream, one speed); TTFT ~0.9s for short prompts
+(basalt-era same card: 14s). See the
 [v9 release notes](./v9/RELEASE.en.md).
 
 basalt measured (5060 Ti 16G, NVFP4-DQ6_K, 89 ability questions): bare
