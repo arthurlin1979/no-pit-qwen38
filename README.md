@@ -199,4 +199,15 @@ EOF
 
 Apache-2.0，見 [LICENSE](./LICENSE) 與 [NOTICE](./NOTICE)。
 
-同系列「不踩坑」repo：[no-pit-glm](https://github.com/arthurlin1979/no-pit-glm)（GLM-5.3-Flash 三層防護）、[no-pit-google-workspace](https://github.com/arthurlin1979/no-pit-google-workspace)（Google Workspace 整合）、[no-pit-deepseek](https://github.com/arthurlin1979/no-pit-deepseek)（DeepSeek Maya-DS）。
+## no-pit 家族
+
+同系列「不踩坑」開放原始碼 repo，首頁互相連結：
+
+| Repo | 內容 |
+|---|---|
+| [no-pit-llm-test-100](https://github.com/arthurlin1979/no-pit-llm-test-100) | LLM agent 考卷：困難版 v1.3（100 題）＋簡單版 v0.1（105 題）、判分與實測報告 |
+| [no-pit-qwen38](https://github.com/arthurlin1979/no-pit-qwen38) （本 repo） | Qwen3.8 系列輸出模板（chat template） |
+| [no-pit-qwen4](https://github.com/arthurlin1979/no-pit-qwen4) | Qwen4-35B-A3B 輸出紀律合約（encoder 注入＋工具紀律） |
+| [no-pit-glm](https://github.com/arthurlin1979/no-pit-glm) | GLM-5.3-Flash 三層防護（輸出紀律＋OpenAI 相容 proxy） |
+| [no-pit-deepseek](https://github.com/arthurlin1979/no-pit-deepseek) | DeepSeek V4.1 Flash／Maya-DS 輸出合約、slots cache 與重套腳本 |
+| [no-pit-google-workspace](https://github.com/arthurlin1979/no-pit-google-workspace) | Google Workspace 整合踩坑指南（AI agent 角度） |
