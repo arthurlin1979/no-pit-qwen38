@@ -35,6 +35,7 @@ Qwen3.8 Jinja 第九版（v9）。
 - 100 v1.2 全量（5094 v9）：**88/100**（ability 74＋code 9＋speed 5）。
 - 5094 v9.1 子集（同 12 題）：10/12，僅剩 HIMG-009／HMATH-010（語義，範圍外）。
 - Basalt v0.10.0（5096，NVFP4-DQ6_K 官方原版 pack＋strict-v9＋ESP，2026-12-20）：簡單 v0.1 **102/105**（ability 87／code 10／speed 5）；困難 v1.3 **90/100**（ability 74／code 11／speed 5；工具 37/39、視覺 3/6）。
+- Basalt v0.10.0（5096，NVFP4-DQ8 官方原版 pack＋strict-v9＋ESP，2026-12-20）：簡單 v0.1 **99/105**（ability 85／code 10／speed 4）；困難 v1.3 **88/100**（ability 73／code 11／speed 4；工具 37/39、視覺 3/6）。
 - 5060 v9.2 子集（14 題，含佔位符／verbatim 目標）：R2T-04／HTOL-010／HDF-002／HOPS-004 過；
   HTOL-005 單題 3/3 過、子集內 0/2（抖動，見下）。
 - 已知限制：同 seed 同參數跨跑會翻轉（R2T-04／HDF-002／HTOL-005／IMG-006／SPD-64000

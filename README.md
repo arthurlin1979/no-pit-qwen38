@@ -5,7 +5,7 @@
 ![鎮站之鳥](assets/pet.jpg)
 
 > 🆕 現行版本：Strata 請用 **v9**（5090／5094／5060 已上，100 v1.2 全量 **88/100**）；
-> basalt 也請用 **v9**（v9-basalt 已於 2026-12-20 在 5096 Basalt v0.10.0＋NVFP4-DQ6_K 實測：簡單 v0.1 **102/105**、困難 v1.3 **90/100**；模板包在 `.basalt` pack）。
+> basalt 也請用 **v9**（v9-basalt 已於 2026-12-20 在 5096 Basalt v0.10.0 實測：NVFP4-DQ6_K 簡單 v0.1 **102/105**、困難 v1.3 **90/100**；NVFP4-DQ8 簡單 **99/105**、困難 **88/100**；模板包在 `.basalt` pack）。
 > 歷史版本：v8.1／v8／v7 保留，見下表；詳見 [v9 版自述](./v9/RELEASE.md) 與 [basalt 安裝手冊](./v9/INSTALL-basalt.md)。
 
 本專案用於改善 Qwen3.8 系列模型的輸出模板（chat template）。Qwen3.8
@@ -33,8 +33,8 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
 | v8 | v7＋觸發死角＋程式碼題＋空參數禁令（需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
 | v8.1 | basalt 舊版（歷史；現行 basalt 請用 v9-basalt；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
-| v9-basalt | basalt 專用（**2026-12-20 已實測**：5096 Basalt v0.10.0＋NVFP4-DQ6_K，簡單 102/105、困難 90/100；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
-| v9 | v8＋工具流程紀律＋保真規則（Strata 與 basalt 現行預設；UD-Q4_K_XL／NVFP4-DQ6_K 在 5090／5094／5060／5096 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
+| v9-basalt | basalt 專用（**2026-12-20 已實測**：5096 Basalt v0.10.0＋NVFP4-DQ6_K（簡單 102/105、困難 90/100）／NVFP4-DQ8（簡單 99/105、困難 88/100）；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
+| v9 | v8＋工具流程紀律＋保真規則（Strata 與 basalt 現行預設；UD-Q4_K_XL／NVFP4-DQ6_K／NVFP4-DQ8 在 5090／5094／5060／5096 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
 
 ## 實測範圍
 
@@ -47,6 +47,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | RTX 5090（5094） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，114 子集 10／10） | Strata |
 | RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100；單卡＋RAM spill） | Strata |
 | RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ6_K（Basalt v0.10.0，v9-basalt＋ESP；簡單 v0.1 102／105、困難 v1.3 90／100） | Basalt |
+| RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ8（Basalt v0.10.0，v9-basalt＋ESP；簡單 v0.1 99／105、困難 v1.3 88／100） | Basalt |
 | Mac Studio（oMLX） | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5（v9 已上，HTOL-005 驗過） | oMLX |
 | Mac Studio（LM Studio） | Qwen3.8-27B（含 JonathanColetti 去審查版，uncensored） | Q6_K／IQ4_XS（v9 已就位，待載入生效） | LM Studio |
 | Mac Studio（oMLX） | Jundot OQ4-mtp（歷史配置） | OQ4 | oMLX |
@@ -76,6 +77,17 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 - 工具 37/39（TOL-012、HTOL-010 unexpected-tool）；視覺 3/6（HIMG-009、IMG-006、R9I-01 語義錯）；其餘語義／格式錯 5 題。
 - 速度：decode 中位 98.8（v0.1）／82.7（v1.3）tok/s；SPD prefill 32K 5,606–6,174、128K–192K 約 8.1k tok/s（5/5 PASS）。
 
+### Basalt v0.10.0＋NVFP4-DQ8（5096，v9-basalt＋ESP；2026-12-20，pass@1 單次）
+
+| 卷 | 分數 | ability | code | speed |
+|---|---:|---:|---:|---:|
+| v0.1 經典卷（105） | **99/105** | 85/89 | 10/11 | 4/5 |
+| v1.3 困難卷（100） | **88/100** | 73/84 | 11/11 | 4/5 |
+
+- 工具 37/39（R4T-01、TOL-012 unexpected-tool）；視覺 3/6（HIMG-009、IMG-006、R9I-01 語義錯）；其餘語義／格式錯 6 題。
+- 速度：ability weighted 106.2／97.5 tok/s、中位 101.4／79.7 tok/s；SPD prefill 32K 6.1–6.7k、128K–192K 約 8.9–9.0k tok/s（兩卷各 4/5 PASS，未中題重測 3/3 PASS）。
+- 同機對照：DQ6_K 為 102/105、90/100；DQ8 分數少 2–3 題、decode 略慢、SPD prefill 約快 10–11%。
+
 ### 速度（server 端實測）
 
 | 配置 | prefill | 解碼 | TTFT 短問 |
@@ -84,6 +96,7 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 | 5090 單 32G（與 lane 流量共用，供參考） | 1437 tok/s（3.5K 小 prompt） | 26–66 tok/s（看併發） | server 端約 1–2 秒（併發打滿會排隊，曾排 60 秒） |
 | basalt 時代同卡（5060） | — | — | 14 秒（KV 被壓爆） |
 | Basalt 5096（NVFP4-DQ6_K＋v9＋ESP，2026-12-20） | 5.6–6.2k（32K）→8.1k（128K–192K）tok/s | 中位 98.8／82.7 tok/s | — |
+| Basalt 5096（NVFP4-DQ8＋v9＋ESP，2026-12-20） | 6.1–6.7k（32K）→8.9–9.0k（128K–192K）tok/s | 中位 101.4／79.7 tok/s | — |
 
 ## 修改內容（僅列本專案的變更）
 

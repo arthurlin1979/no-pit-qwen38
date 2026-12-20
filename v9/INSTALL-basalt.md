@@ -80,8 +80,9 @@ PY
 3. 換 pack 後 alias 要對上客戶端送的名字，否則 404。
 4. v9 相對 v8.1 唯一新增風險：模板變長（flow＋fidelity 約多 2KB），附加區段照樣秒級，無影響。
 
-## 7. 5096 實測紀錄（2026-12-20）
+## 7. 5096 實測紀錄（2026-12-20：DQ6_K／DQ8）
 
 - Pack：`Qwen3.8-FN-NVFP4-DQ6_K.basalt`（官方 NVFP4-DQ6_K；patch v9 後 131,684,400,380 bytes）。
 - 引擎／設定：Basalt v0.10.0（commit `a4cfc94f79`）＋ESP cvec（layers 4–44，project，per-layer）；ctx 524288、kv int8、kv-resident 32768、vision dynamic、max-running 1、spec 8。
-- 成績：v0.1 **102/105**（ability 87／code 10／speed 5）；v1.3 **90/100**（ability 74／code 11／speed 5）；完整報告在 no-pit-llm-test-100 repo `reports/2026-12-20-5096-basalt-dq6k-100test.md`。
+- 成績（DQ6_K）：v0.1 **102/105**（ability 87／code 10／speed 5）；v1.3 **90/100**（ability 74／code 11／speed 5）；完整報告在 no-pit-llm-test-100 repo `reports/2026-12-20-5096-basalt-dq6k-100test.md`。
+- DQ8：`Qwen3.8-FN-NVFP4-DQ8.basalt`（官方 NVFP4-DQ8；patch v9 後 132,368,071,932 bytes；載入 85.5GiB／40.8s）；v0.1 **99/105**（ability 85／code 10／speed 4）；v1.3 **88/100**（ability 73／code 11／speed 4）；報告在 `reports/2026-12-20-5096-basalt-dq8-100test.md`。

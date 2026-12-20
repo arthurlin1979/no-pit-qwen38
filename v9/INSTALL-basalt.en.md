@@ -83,8 +83,9 @@ PY
 3. After swapping packs, the alias must match client-sent names or you get 404.
 4. v9's only delta vs v8.1: a ~2KB longer template (flow＋fidelity); the append stays seconds-level, no impact.
 
-## 7. 5096 verification record (2026-12-20)
+## 7. 5096 verification record (2026-12-20: DQ6_K / DQ8)
 
 - Pack: `Qwen3.8-FN-NVFP4-DQ6_K.basalt` (official NVFP4-DQ6_K; 131,684,400,380 bytes after v9 patch).
 - Engine / setup: Basalt v0.10.0 (commit `a4cfc94f79`) + ESP cvec (layers 4–44, project, per-layer); ctx 524288, kv int8, kv-resident 32768, vision dynamic, max-running 1, spec 8.
-- Scores: v0.1 **102/105** (ability 87 / code 10 / speed 5); v1.3 **90/100** (ability 74 / code 11 / speed 5). Full report: no-pit-llm-test-100 repo `reports/2026-12-20-5096-basalt-dq6k-100test.md`.
+- Scores (DQ6_K): v0.1 **102/105** (ability 87 / code 10 / speed 5); v1.3 **90/100** (ability 74 / code 11 / speed 5). Full report: no-pit-llm-test-100 repo `reports/2026-12-20-5096-basalt-dq6k-100test.md`.
+- DQ8: `Qwen3.8-FN-NVFP4-DQ8.basalt` (official NVFP4-DQ8; 132,368,071,932 bytes after v9 patch; loaded 85.5GiB in 40.8s); v0.1 **99/105** (ability 85 / code 10 / speed 4); v1.3 **88/100** (ability 73 / code 11 / speed 4); report: `reports/2026-12-20-5096-basalt-dq8-100test.md`.
