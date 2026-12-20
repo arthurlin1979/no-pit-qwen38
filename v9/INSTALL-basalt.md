@@ -1,9 +1,10 @@
 # basalt 安裝 v9 版（AI 跟人類共讀版）
 
 > 適用：v9 模板裝進 basalt `.basalt` pack。
-> 狀態：**未實測**——fleet 已無 basalt（5094／5060 的 pack 與主體均已永久清除），
-> 程序與已驗證的 v8.1 一字相同，僅模板換成 v9；有 basalt 的人照著跑，出問題看 §6。
-> Strata／LM Studio／oMLX 去 `v9/` 主安裝文件（`INSTALL.md`）。
+> 狀態：**已實測（2026-12-20，5096，Basalt v0.10.0＋Qwen3.8-FN-NVFP4-DQ6_K）**——
+> 官方原版 pack patch v9 成功；`/props` 回 31,868 字元（模板檔 31,996 bytes）、`froggeric True`、`arthur-strict-v9 True`；
+> 實測 v0.1 簡單 **102/105**、v1.3 困難 **90/100**（code 11/11、speed 5/5、工具 37/39、視覺 3/6）。
+> 程序與 v8.1 相同，僅模板換成 v9；Strata／LM Studio／oMLX 去 `v9/` 主安裝文件（`INSTALL.md`）。
 
 ## 0. 先搞懂（同 v8.1，複述一次免得跳轉）
 
@@ -45,7 +46,7 @@ curl -s http://127.0.0.1:8080/props | python3 -c "
 import json,sys
 t=json.load(sys.stdin)['chat_template']
 print(len(t), 'froggeric' in t, 'arthur-strict-v9' in t)"
-# 期望：長度 31xxx＋、froggeric True、版本字串 True
+# 期望：長度 31xxx＋（5096 v0.10.0 實測 31,868 字元；模板檔 31,996 bytes）、froggeric True、版本字串 True
 ```
 
 版本字串 False＝還在吃舊模板：檢查 patch 指錯 pack、serve 沒重啟，或模板被退回內建。
@@ -64,7 +65,9 @@ print('REVERTED', size)
 PY
 ```
 
-## 5. 升級 basalt 後別忘了 server 端補丁（同 v8.1 §5，照抄）
+## 5. 舊版 server 端補丁（v0.6 時代；v0.10.0 實測不需要）
+
+> 2026-12-20 5096 在 Basalt **v0.10.0** 實測時**未貼**這兩個舊補丁：config 以 `alias` 對齊客戶端送出的模型名即可，`response_format`／grammar 與工具呼叫由 v0.10.0 內建支援。以下僅供舊版 0.6.x 參考。
 
 | 補丁 | 貼到哪 | 作用 |
 |---|---|---|
@@ -75,4 +78,10 @@ PY
 1. `pkill` 後 8080 可能還沒放掉 → `ss -ltn | grep :8080` 等到空了再起。
 2. `~/basalt/*.json` 會混到 `*.totals.json`，glob 要排除。
 3. 換 pack 後 alias 要對上客戶端送的名字，否則 404。
-4. v9 相对 v8.1 唯一新增風險：模板變長（flow＋fidelity 約多 2KB），附加區段照樣秒級，无影响。
+4. v9 相對 v8.1 唯一新增風險：模板變長（flow＋fidelity 約多 2KB），附加區段照樣秒級，無影響。
+
+## 7. 5096 實測紀錄（2026-12-20）
+
+- Pack：`Qwen3.8-FN-NVFP4-DQ6_K.basalt`（官方 NVFP4-DQ6_K；patch v9 後 131,684,400,380 bytes）。
+- 引擎／設定：Basalt v0.10.0（commit `a4cfc94f79`）＋ESP cvec（layers 4–44，project，per-layer）；ctx 524288、kv int8、kv-resident 32768、vision dynamic、max-running 1、spec 8。
+- 成績：v0.1 **102/105**（ability 87／code 10／speed 5）；v1.3 **90/100**（ability 74／code 11／speed 5）；完整報告在 no-pit-llm-test-100 repo `reports/2026-12-20-5096-basalt-dq6k-100test.md`。

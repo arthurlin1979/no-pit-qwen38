@@ -3,7 +3,7 @@
 > 適用：v9 模板裝到五種引擎。先看懂你的引擎吃哪個入口，拿錯做法會靜默失效。
 > 狀態：Strata 已驗（5090／5094／5060）；oMLX 已驗（重啟＋探針）；
 > LM Studio 檔案已就位（待下次載入生效）；Pennyroyal／SGLang 已驗（5092 ，同容器內容替換＋重啟）；
-> basalt 為推測（fleet 已無 basalt 可測）。
+> basalt 已於 2026-12-20 在 5096（Basalt v0.10.0＋NVFP4-DQ6_K）實測：v0.1 102/105、v1.3 90/100；完整手順見 `INSTALL-basalt.md`。
 > 四／五種入口總表：
 
 ## 0. 先搞懂：同一個模板，四種入口
@@ -11,7 +11,7 @@
 | 引擎 | 模板住哪 | 怎麼換 | 換完要做什麼 |
 |---|---|---|---|
 | Strata | pack 內 `tokenizer/chat_template.jinja`（外部檔） | 覆寫檔案 | 重啟服務（`--stop` 再起；`--restart` 在 choices 相同時是 no-op） |
-| basalt（完整手順見 `INSTALL-basalt.md`，未實測） | 包在 `.basalt` 檔裡（`tokenizer/chat_template.jinja` 區段） | 改 pack 本體（檔尾附加同名區段＋改表頭，見 v8.1/INSTALL-basalt.md，同手順換 v9 模板） | 重啟；用 `/props` 驗（退回內建模板不報錯） |
+| basalt（完整手順見 `INSTALL-basalt.md`，2026-12-20 已實測） | 包在 `.basalt` 檔裡（`tokenizer/chat_template.jinja` 區段） | 改 pack 本體（檔尾附加同名區段＋改表頭，見 v8.1/INSTALL-basalt.md，同手順換 v9 模板） | 重啟；用 `/props` 驗（退回內建模板不報錯） |
 | LM Studio | 模型目錄的 `chat_template.jinja`（外部檔） | 覆寫檔案 | 下次載入模型生效（閒置中換＝零風險） |
 | oMLX | `tokenizer_config.json` 內嵌的 `chat_template` 鍵（**不是**模型目錄那個獨立 `.jinja`，那只是擺設） | 備份 json → 改 `chat_template` 鍵的值 → 存檔 | 重啟 oMLX（模型隨叫隨載；HTOL 探針驗） |
 | Pennyroyal（SGLang／Docker，5092 已驗） | 容器內路徑（三個 bind 掛載的 host 檔），入口是 `chat-template.sh` 指針＋SHA 校驗 | 同容器內容替換 → 重啟同容器（`docker restart`，禁 compose——compose 檔是舊代 image，會降級＋搶端口） | 指針 SHA 對上＋HTOL 探針 `{"answer": true}` |
@@ -40,7 +40,7 @@ env -u STRATA_API_KEY STRATA_UNDECLARED_TOOL_CALLS=call STRATA_PF_FUSED_Q50=1 ST
 - `STRATA_PF_FUSED_Q50=1`＋`STRATA_PF_F16=1`（UD-Q4 必開；開機自啟 unit 也要加，見 fleet 報告）。
 - run config 手加頂層鍵會被 launch 重寫吃掉：環境變數一律走父行程 env 或 systemd unit，不寫 json。
 
-## 2. basalt（推測，未實測；fleet 已退役，留給還有 basalt 的人）
+## 2. basalt（2026-12-20 已實測：5096 Basalt v0.10.0＋NVFP4-DQ6_K）
 
 照 v8.1/INSTALL-basalt.md 的手順，只是模板換成 `v9/chat_template.jinja`：
 pack 檔尾附加同名區段＋改表頭（秒級，權重不動）→ 重啟 → `/props` 驗模板雜湊。

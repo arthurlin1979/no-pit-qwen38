@@ -1,14 +1,14 @@
 # v9 install (readable by AI and humans)
 
 > Applies to: the v9 template on five engines. Learn which entry point your engine reads — the wrong procedure fails silently.
-> Status: Strata verified (5090/5094/5060); oMLX verified (reload＋probe); LM Studio files placed (takes effect on next load); Pennyroyal verified (5092, same-container swap＋restart); basalt inferred (no basalt left in the fleet to test against).
+> Status: Strata verified (5090/5094/5060); oMLX verified (reload＋probe); LM Studio files placed (takes effect on next load); Pennyroyal verified (5092, same-container swap＋restart); basalt verified (2026-12-20, 5096 Basalt v0.10.0 + NVFP4-DQ6_K: v0.1 102/105, v1.3 90/100; full steps in `INSTALL-basalt.en.md`).
 
 ## 0. First understand: one template, four entry points
 
 | Engine | Where the template lives | How to swap | Then |
 |---|---|---|---|
 | Strata | pack's `tokenizer/chat_template.jinja` (external file) | Overwrite the file | Restart the service (`--stop` then start; `--restart` is a no-op when choices are unchanged) |
-| basalt (full steps: `INSTALL-basalt.en.md`, untested) | Inside the `.basalt` file (`tokenizer/chat_template.jinja` section) | Patch the pack itself (append same-named section at the tail ＋ fix the header; see v8.1/INSTALL-basalt.md, same steps with the v9 template) | Restart; verify with `/props` (a fallback to the built-in template is silent) |
+| basalt (full steps: `INSTALL-basalt.en.md`, verified 2026-12-20) | Inside the `.basalt` file (`tokenizer/chat_template.jinja` section) | Patch the pack itself (append same-named section at the tail ＋ fix the header; see v8.1/INSTALL-basalt.md, same steps with the v9 template) | Restart; verify with `/props` (a fallback to the built-in template is silent) |
 | LM Studio | Model dir's `chat_template.jinja` (external file) | Overwrite the file | Takes effect on next model load (zero risk while idle) |
 | oMLX | The `chat_template` key inside `tokenizer_config.json` (**NOT** the standalone `.jinja` in the model dir — that one is decoration) | Back up the json → set the `chat_template` key → save | Restart oMLX (models load on demand; HTOL probe decides) |
 | Pennyroyal (SGLang / Docker, 5092 verified) | In-container path (three bind-mounted host files); entry is the `chat-template.sh` pointer ＋ SHA check | Same-container content swap → restart same container (no compose — the compose file is an older generation and would downgrade) | Pointer SHA matches ＋ HTOL probe |
@@ -37,7 +37,7 @@ Bundled settings (ship with the template, or prefill halves / tools snap):
 - `STRATA_PF_FUSED_Q50=1`＋`STRATA_PF_F16=1` (mandatory for UD-Q4; add to the boot unit too).
 - Never hand-edit top-level run-config keys: launch rewrites them away (only `user_args` survives). Env vars go through the parent env or the systemd unit, never the json.
 
-## 2. basalt (inferred, untested; the fleet is basalt-free, kept for whoever still runs it)
+## 2. basalt (verified 2026-12-20: 5096 Basalt v0.10.0 + NVFP4-DQ6_K)
 
 Same steps as v8.1/INSTALL-basalt.md, with the template swapped to `v9/chat_template.jinja`:
 append a same-named section at the pack tail ＋ fix the header (seconds, weights untouched) → restart → verify with `/props`.

@@ -5,8 +5,8 @@
 ![House bird](assets/pet.jpg)
 
 > 🆕 Current: Strata → **v9** (live on 5090/5094/5060, full 100 v1.2 at **88/100**);
-> basalt → v8.1 (template embedded in the `.basalt` pack). History: v8 / v7 retained, see table below.
-> See the [v9 release notes](./v9/RELEASE.en.md) (Strata) and [v8.1 release notes](./v8.1/RELEASE.en.md) (basalt).
+> basalt → **v9** as well (v9-basalt verified 2026-12-20 on 5096 Basalt v0.10.0 + NVFP4-DQ6_K: easy v0.1 **102/105**, hard v1.3 **90/100**; template embedded in the `.basalt` pack).
+> History: v8.1 / v8 / v7 retained, see table below; see the [v9 release notes](./v9/RELEASE.en.md) and [basalt install guide](./v9/INSTALL-basalt.en.md).
 > v7 (2026-10-26) retained.
 
 This project improves the output templates (chat template) of the Qwen3.8
@@ -18,8 +18,8 @@ customized output templates.
 
 Scope: any inference engine accepting Jinja templates (Strata / basalt /
 LM Studio / llama.cpp / vLLM / SGLang / oMLX). Strata and basalt are this
-project's primary validation platforms (Strata → v9, basalt → v8.1;
-same rules, different packaging).
+project's primary validation platforms (Strata → v9, basalt → v9-basalt;
+same rules, different packaging: Strata overwrites a tokenizer file, basalt embeds the template in the `.basalt` pack).
 
 ## Upstream
 
@@ -36,9 +36,9 @@ same rules, different packaging).
 | v6.2-alt | Experimental reference | v6.2＋7 unverified extras; effectiveness varies, verify independently | `v6.2-alt/` |
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
 | v8 | v7＋trigger gaps＋code tasks＋empty-param ban (needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
-| v8.1 | basalt-only (rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
-| v9-basalt | basalt-only (untested; rules byte-identical to v9, packaged the v8.1 way) | Same procedure as v8.1, v9 template (`INSTALL-basalt.md` EN+ZH) | `v9/` |
-| v9 | v8＋tool-flow discipline＋fidelity rules (Strata current default; UD-Q4_K_XL verified on 5090/5094/5060) | v8＋tool-flow discipline / fidelity rules / arg fidelity＋first-need-first / verbatim triggers / skeleton placeholders | `v9/` |
+| v8.1 | basalt legacy (history; use v9-basalt for current basalt; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
+| v9-basalt | basalt-only (**verified 2026-12-20**: 5096 Basalt v0.10.0 + NVFP4-DQ6_K, easy 102/105, hard 90/100; rules byte-identical to v9, packaged the v8.1 way) | Same procedure as v8.1, v9 template (`INSTALL-basalt.md` EN+ZH) | `v9/` |
+| v9 | v8＋tool-flow discipline＋fidelity rules (current default for Strata and basalt; UD-Q4_K_XL / NVFP4-DQ6_K verified on 5090/5094/5060/5096) | v8＋tool-flow discipline / fidelity rules / arg fidelity＋first-need-first / verbatim triggers / skeleton placeholders | `v9/` |
 
 ## Tested scope
 
@@ -50,6 +50,7 @@ All targets are Qwen3.8-Next-Flash; Qwen3.6-35B serves as a large-parameter cont
 | RTX 5090 (host 5090) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100) | Strata |
 | RTX 5090 (host 5094) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, 114 subset 10/10) | Strata |
 | RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100; single GPU＋RAM spill) | Strata |
+| RTX 5090 (host 5096) | Qwen3.8-Next-Flash | NVFP4-DQ6_K (Basalt v0.10.0, v9-basalt + ESP; easy v0.1 102/105, hard v1.3 90/100) | Basalt |
 | Mac Studio (oMLX) | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5 (v9 live, HTOL-005 verified) | oMLX |
 | Mac Studio (LM Studio) | Qwen3.8-27B (incl. JonathanColetti uncensored) | Q6_K / IQ4_XS (v9 staged, takes effect on next load) | LM Studio |
 | Mac Studio (oMLX) | Jundot OQ4-mtp (historical config) | OQ4 | oMLX |
@@ -69,13 +70,24 @@ Subsets: 5090 v8 (Q033–Q042) 10/10; 5094 v9 12 tool questions 8/12 → v9.1 sa
 History: 114 subset v7 6/7 → v8 7/7 (EXT-036, EXT-044 flipped);
 basalt (NVFP4-DQ6_K, 89 questions): bare 59 → template 85 → auto-JSON 87 (ties Strata).
 
-### Speed (UD-Q4_K_XL, Strata, server-side measured)
+### Basalt v0.10.0 + NVFP4-DQ6_K (5096, v9-basalt + ESP; 2026-12-20, pass@1 single run)
+
+| Paper | Score | ability | code | speed |
+|---|---:|---:|---:|---:|
+| v0.1 classic (105) | **102/105** | 87/89 | 10/11 | 5/5 |
+| v1.3 hard (100) | **90/100** | 74/84 | 11/11 | 5/5 |
+
+- Tools 37/39 (TOL-012, HTOL-010 unexpected-tool); vision 3/6 (HIMG-009, IMG-006, R9I-01 semantic); 5 other semantic/format misses.
+- Speed: per-question decode median 98.8 (v0.1) / 82.7 (v1.3) tok/s; SPD prefill 32K 5,606–6,174, 128K–192K ~8.1k tok/s (5/5 PASS).
+
+### Speed (server-side measured)
 
 | config | prefill | decode | TTFT short prompt |
 |---|---|---|---|
 | 5060 single 16G (RAM spill) | ~1200 tok/s (32K 29s → 192K 163s, linear) | 39–46 tok/s (reasoning and answer share one stream) | 0.9s |
 | 5090 single 32G (shared with live lane traffic; reference only) | 1437 tok/s (3.5K small prompt) | 26–66 tok/s (depends on concurrency) | ~1–2s server-side (queues when parallel-2 saturates; 60s observed) |
 | basalt-era same card (5060) | — | — | 14s (KV choked) |
+| Basalt 5096 (NVFP4-DQ6_K + v9 + ESP, 2026-12-20) | 5.6–6.2k (32K) → 8.1k (128K–192K) tok/s | median 98.8 / 82.7 tok/s | — |
 
 ## Changes (project modifications only)
 
@@ -132,10 +144,10 @@ Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # Back up the original first, and check the first-line watermark reads strict-v9 (older strict-v8/v9.1/v9.2 in .bak files)
 systemctl --user restart strata-qwen38-udq4
-# Full four-engine procedure: v9/INSTALL.md (incl. inferred basalt, LM Studio, the oMLX embedded-template trap)
+# Full four-engine procedure: v9/INSTALL.md (incl. verified basalt, LM Studio, the oMLX embedded-template trap)
 # UD-IQ4_XS-v31, same with pack name swapped to unsloth-ud-iq4_xs-v31; also needs STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1 (without it prefill halves)
 # Each pack has its own tokenizer dir: iq3_s and unsloth-ud-iq4_xs-v31 are independent; swapping one never touches the other
-# basalt (primary): template goes inside the pack — do NOT overwrite files; using v8.1, see v8.1/INSTALL-basalt.md
+# basalt (primary): template goes inside the pack — do NOT overwrite files; using v9-basalt, see v9/INSTALL-basalt.en.md
 # vLLM
 vllm serve <model> --chat-template ./v8/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
 # SGLang (0.5.x ignores in-directory templates; pass explicitly)
@@ -183,8 +195,8 @@ Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 * `v6.2-alt/`: experimental reference build
 * `v7/`: v7 build + diff vs v6.2 (`v7_vs_v62.diff`) + release notes (`RELEASE.en.md`)
 * `v8/`: v8 build (Strata current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
-* `v8.1/`: v8.1 build (basalt-only; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
-* `v9/`: v9 build (Strata / LM Studio / oMLX current default) + diff vs v8 (`v9_vs_v8.diff`) + release notes (`RELEASE.md`, EN: `RELEASE.en.md`) + four-engine install guides (`INSTALL.md`, `INSTALL-basalt.md`, EN versions of both)
+* `v8.1/`: v8.1 build (basalt legacy; current basalt uses v9-basalt; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
+* `v9/`: v9 build (Strata / LM Studio / oMLX / basalt current default) + diff vs v8 (`v9_vs_v8.diff`) + release notes (`RELEASE.md`, EN: `RELEASE.en.md`) + four-engine install guides (`INSTALL.md`, `INSTALL-basalt.md`, EN versions of both)
 * `lab/strict-v6.1.jinja`: retired v6.1 experiment draft
 
 ## Measured speed (history: old engines/quants, reference only; current numbers under 〈Measured scores〉 above)
