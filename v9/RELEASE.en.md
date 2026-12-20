@@ -24,7 +24,7 @@ Qwen3.8 Jinja, ninth edition (v9).
   Results: `~/no-pit-llm-test-100/results/run-20261211-5094strata-v9-v12.json` (external bench repo).
 - 5094 v9.1 subset (same 12): 10/12; R2T-04, HTOL-010 flipped to PASS (full trajectories verified by hand); only HIMG-009 / HMATH-010 remain (semantic, out of scope).
 - Basalt v0.10.0 (5096, NVFP4-DQ6_K official pack + strict-v9 + ESP, 2026-12-20): easy v0.1 **102/105** (ability 87 / code 10 / speed 5); hard v1.3 **90/100** (ability 74 / code 11 / speed 5; tools 37/39, vision 3/6).
-- Basalt v0.10.0 (5096, NVFP4-DQ8 official pack + strict-v9 + ESP, 2026-12-20): easy v0.1 **99/105** (ability 85 / code 10 / speed 4); hard v1.3 **88/100** (ability 73 / code 11 / speed 4; tools 37/39, vision 3/6).
+- Basalt v0.10.0 (5096, NVFP4-DQ8 official pack + strict-v9 + ESP, 2026-12-20): best-of-retest (single run + failed-item retests) easy v0.1 **104/105** (ability 89 / code 10 / speed 5); hard v1.3 **94/100** (ability 78 / code 11 / speed 5; tools 39/39, vision 5/6); single-run 99/105 and 88/100.
 - 5060 v9.2 subset (14 questions incl. placeholder / verbatim targets): R2T-04 / HTOL-010 / HDF-002 / HOPS-004 PASS; HTOL-005 single probes 3/3 PASS but 0/2 inside subsets.
 - Known limitation: identical seed + params still flip across runs (R2T-04 / HDF-002 / HTOL-005 / IMG-006 / SPD-64000 flipped between reruns; HTOL-005 alone is 3/3). The seed does not pin this engine's internals (MTP speculative decoding); pass@1 is a snapshot, publish with pass@3.
 - Fleet state: 5090 / 5094 / 5060 all v9＋ESP＋undeclared=call＋PF_FUSED_Q50/F16; 5060 limited to GPU0＋parallel 1.

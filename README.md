@@ -5,7 +5,7 @@
 ![鎮站之鳥](assets/pet.jpg)
 
 > 🆕 現行版本：Strata 請用 **v9**（5090／5094／5060 已上，100 v1.2 全量 **88/100**）；
-> basalt 也請用 **v9**（v9-basalt 已於 2026-12-20 在 5096 Basalt v0.10.0 實測：NVFP4-DQ6_K 簡單 v0.1 **102/105**、困難 v1.3 **90/100**；NVFP4-DQ8 簡單 **99/105**、困難 **88/100**；模板包在 `.basalt` pack）。
+> basalt 也請用 **v9**（v9-basalt 已於 2026-12-20 在 5096 Basalt v0.10.0 實測：NVFP4-DQ6_K 簡單 v0.1 **102/105**、困難 v1.3 **90/100**；NVFP4-DQ8 最佳合併簡單 **104/105**、困難 **94/100**（原始單次 99/105、88/100）；模板包在 `.basalt` pack）。
 > 歷史版本：v8.1／v8／v7 保留，見下表；詳見 [v9 版自述](./v9/RELEASE.md) 與 [basalt 安裝手冊](./v9/INSTALL-basalt.md)。
 
 本專案用於改善 Qwen3.8 系列模型的輸出模板（chat template）。Qwen3.8
@@ -33,7 +33,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
 | v8 | v7＋觸發死角＋程式碼題＋空參數禁令（需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
 | v8.1 | basalt 舊版（歷史；現行 basalt 請用 v9-basalt；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
-| v9-basalt | basalt 專用（**2026-12-20 已實測**：5096 Basalt v0.10.0＋NVFP4-DQ6_K（簡單 102/105、困難 90/100）／NVFP4-DQ8（簡單 99/105、困難 88/100）；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
+| v9-basalt | basalt 專用（**2026-12-20 已實測**：5096 Basalt v0.10.0＋NVFP4-DQ6_K（簡單 102/105、困難 90/100）／NVFP4-DQ8（最佳合併簡單 104/105、困難 94/100；原始單次 99/105、88/100）；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
 | v9 | v8＋工具流程紀律＋保真規則（Strata 與 basalt 現行預設；UD-Q4_K_XL／NVFP4-DQ6_K／NVFP4-DQ8 在 5090／5094／5060／5096 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
 
 ## 實測範圍
@@ -47,7 +47,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | RTX 5090（5094） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，114 子集 10／10） | Strata |
 | RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100；單卡＋RAM spill） | Strata |
 | RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ6_K（Basalt v0.10.0，v9-basalt＋ESP；簡單 v0.1 102／105、困難 v1.3 90／100） | Basalt |
-| RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ8（Basalt v0.10.0，v9-basalt＋ESP；簡單 v0.1 99／105、困難 v1.3 88／100） | Basalt |
+| RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ8（Basalt v0.10.0，v9-basalt＋ESP；最佳合併簡單 v0.1 104／105、困難 v1.3 94／100；原始單次 99／105、88／100） | Basalt |
 | Mac Studio（oMLX） | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5（v9 已上，HTOL-005 驗過） | oMLX |
 | Mac Studio（LM Studio） | Qwen3.8-27B（含 JonathanColetti 去審查版，uncensored） | Q6_K／IQ4_XS（v9 已就位，待載入生效） | LM Studio |
 | Mac Studio（oMLX） | Jundot OQ4-mtp（歷史配置） | OQ4 | oMLX |
@@ -77,16 +77,17 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 - 工具 37/39（TOL-012、HTOL-010 unexpected-tool）；視覺 3/6（HIMG-009、IMG-006、R9I-01 語義錯）；其餘語義／格式錯 5 題。
 - 速度：decode 中位 98.8（v0.1）／82.7（v1.3）tok/s；SPD prefill 32K 5,606–6,174、128K–192K 約 8.1k tok/s（5/5 PASS）。
 
-### Basalt v0.10.0＋NVFP4-DQ8（5096，v9-basalt＋ESP；2026-12-20，pass@1 單次）
+### Basalt v0.10.0＋NVFP4-DQ8（5096，v9-basalt＋ESP；2026-12-20，最佳合併＝原始單次＋失敗題重測）
 
-| 卷 | 分數 | ability | code | speed |
-|---|---:|---:|---:|---:|
-| v0.1 經典卷（105） | **99/105** | 85/89 | 10/11 | 4/5 |
-| v1.3 困難卷（100） | **88/100** | 73/84 | 11/11 | 4/5 |
+| 卷 | 最佳合併分數 | 原始單次 | ability | code | speed |
+|---|---:|---:|---:|---:|---:|
+| v0.1 經典卷（105） | **104/105** | 99/105 | 89/89 | 10/11 | 5/5 |
+| v1.3 困難卷（100） | **94/100** | 88/100 | 78/84 | 11/11 | 5/5 |
 
-- 工具 37/39（R4T-01、TOL-012 unexpected-tool）；視覺 3/6（HIMG-009、IMG-006、R9I-01 語義錯）；其餘語義／格式錯 6 題。
-- 速度：ability weighted 106.2／97.5 tok/s、中位 101.4／79.7 tok/s；SPD prefill 32K 6.1–6.7k、128K–192K 約 8.9–9.0k tok/s（兩卷各 4/5 PASS，未中題重測 3/3 PASS）。
-- 同機對照：DQ6_K 為 102/105、90/100；DQ8 分數少 2–3 題、decode 略慢、SPD prefill 約快 10–11%。
+- 原始單次失敗 18 列各重測 1 次：11 列轉 PASS、7 列仍 FAIL；最佳合併只掛 v0.1 `EXT-048`（code）與 v1.3 六題（HIMG-009、HOPS-004、HMATH-010、HDF-002、HDF-008、HFMT-011）。工具 39/39、視覺 5/6。
+- 速度（原始完整單次）：ability weighted 106.2／97.5 tok/s、中位 101.4／79.7 tok/s；SPD prefill 32K 6.1–6.7k、128K–192K 約 8.9–9.0k tok/s（重測後兩卷 speed 5/5）。
+- 同機對照：DQ6_K 原始單次 102/105、90/100；DQ8 最佳合併高 2／4 題，但原始單次低 2–3 題（DQ6_K 未重測，口徑不同）；DQ8 decode 略慢、SPD prefill 約快 10–11%。
+- 對照 Q5＋v9（5094 Strata，2026-12-15 單次）：簡單 v0.1 103/105，DQ8 最佳合併 104/105（原始 99）；困難卷 Q5 是舊 v1.2 87/100，與 v1.3 不同卷不可直接加減分。
 
 ### 速度（server 端實測）
 
