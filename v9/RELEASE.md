@@ -3,8 +3,8 @@
 Qwen3.8 Jinja 第九版（v9）。
 
 ## 適用範圍（與 v8 相同）
-- 推理引擎：Strata v0.2.13.1（含）以上／engine 0.1.59.1（含）以上。
-- 模型：Unsloth `Qwen3.8-Flash-Next-GGUF`（UD-Q4_K_XL 在 5090／5094／5060 驗證；UD-IQ4_XS／IQ3_S 應直接相容，待測）。
+- 推理引擎：Strata v0.2.13.1（含）以上／engine 0.1.59.1（含）以上；Basalt v0.10.0（模板包進 `.basalt` pack，完整手順見 `INSTALL-basalt.md`）。
+- 模型：Unsloth `Qwen3.8-Flash-Next-GGUF`（UD-Q4_K_XL 在 5090／5094／5060 驗證；UD-IQ4_XS／IQ3_S 應直接相容，待測）；Basalt pack `Qwen3.8-FN-NVFP4-DQ8`／`NVFP4-DQ6_K`（5094／5096 驗證）。
 - v8 的全部規則原封不動；本版只加東西，不改舊觸發。
 
 ## 新增（相對 v8，來源：no-pit-deepseek v1.6 的可移植子集）
@@ -35,14 +35,16 @@ Qwen3.8 Jinja 第九版（v9）。
 - 100 v1.2 全量（5094 v9）：**88/100**（ability 74＋code 9＋speed 5）。
 - 5094 v9.1 子集（同 12 題）：10/12，僅剩 HIMG-009／HMATH-010（語義，範圍外）。
 - Basalt v0.10.0（5096，NVFP4-DQ6_K 官方原版 pack＋strict-v9＋ESP，2026-12-20）：簡單 v0.1 **102/105**（ability 87／code 10／speed 5）；困難 v1.3 **90/100**（ability 74／code 11／speed 5；工具 37/39、視覺 3/6）。
-- Basalt v0.10.0（5096，NVFP4-DQ8 官方原版 pack＋strict-v9＋ESP，2026-12-20）：最佳合併（原始單次＋失敗題重測）簡單 v0.1 **104/105**（ability 89／code 10／speed 5）；困難 v1.3 **94/100**（ability 78／code 11／speed 5；工具 39/39、視覺 5/6）；原始單次 99/105、88/100。
+- Basalt v0.10.0（5096，NVFP4-DQ8 官方原版 pack＋strict-v9＋ESP，2026-12-20）：最佳合併（原始單次＋失敗題重測）簡單 v0.1 **104/105**（ability 89／code 10／speed 5）；困難 v1.3 **94/100**（ability 78／code 11／speed 5；工具 39/39、視覺 5/6）；原始單次 99/105、88/100。2026-12-20 晚起 5094／5096 現行皆為 DQ8＋v9-basalt＋ESP。
+- Basalt v0.10.0 Q5 vs DQ8 同機對照（5096，1 槽，同 runner）：原始單次 v0.1 102 vs 99、v1.3 90 vs 88；最佳合併兩者同為 **104／94**；完整單次平均 decode Q5 50.2／47.7 tok/s vs DQ8 91.6／83.0 tok/s（Q5 慢 42～45%）；Q5 載入 115–116GiB／RAM 約 89GiB，DQ8 85.5GiB／RAM 約 59GiB。
+- Basalt v0.10.0 並發（5096 DQ8，`max-running=8` 測試機，3 輪中位數，文章題）：總吞吐 1／2／4／6／8 併發 = 90.9／106.0（1.17×）／121.0（1.33×）／136.0（1.50×）／142.8（1.57×）tok/s；每請求 decode 125.7／74.5／42.7／31.3／25.3 tok/s；4 併發可用，每槽維持 524K context。
+- Basalt v0.10.0 CPU 限制：`engine.pool-workers: 8`＋systemd `CPUQuota=800%`／`CPUWeight=50`（8 worker 配 600% 會被節流）；完整安裝／調校見 `INSTALL-basalt.md`。
 - 5060 v9.2 子集（14 題，含佔位符／verbatim 目標）：R2T-04／HTOL-010／HDF-002／HOPS-004 過；
   HTOL-005 單題 3/3 過、子集內 0/2（抖動，見下）。
 - 已知限制：同 seed 同參數跨跑會翻轉（R2T-04／HDF-002／HTOL-005／IMG-006／SPD-64000
   在重跑中互有翻轉；單獨連打 HTOL-005 3/3 全對）。seed 壓不住引擎內部非確定性
   （MTP 推測解碼），pass@1 僅供快照，發布口徑用 pass@3。
-- fleet 狀態：5090／5094／5060 皆 v9＋ESP＋undeclared=call＋PF_FUSED_Q50/F16；
-  5060 限 GPU0＋parallel 1。
+- fleet 狀態：5090／5060 Strata v9＋ESP＋undeclared=call＋PF_FUSED_Q50/F16（5060 限 GPU0＋parallel 1）；5094／5096 Basalt v0.10.0＋DQ8＋v9-basalt＋ESP；5092 Pennyroyal v3.3.1＋v9。
 
 ## 速度（Strata＋UD-Q4_K_XL，server 端實測）
 - 5060 單 16G（RAM spill，prefill 全走）：32K 29 秒→64K 54 秒→128K 106 秒→

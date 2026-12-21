@@ -4,9 +4,9 @@
 
 ![House bird](assets/pet.jpg)
 
-> 🆕 Current: Strata → **v9** (live on 5090/5094/5060, full 100 v1.2 at **88/100**);
-> basalt → **v9** as well (v9-basalt verified 2026-12-20 on 5096 Basalt v0.10.0 with NVFP4-DQ6_K: easy v0.1 **102/105**, hard v1.3 **90/100**; NVFP4-DQ8 best-of-retest: easy **104/105**, hard **94/100** (single-run 99/105, 88/100); template embedded in the `.basalt` pack).
-> History: v8.1 / v8 / v7 retained, see table below; see the [v9 release notes](./v9/RELEASE.en.md) and [basalt install guide](./v9/INSTALL-basalt.en.md).
+> 🆕 Current: Strata → **v9** (live on 5090/5060, full 100 v1.2 at **88/100**);
+> basalt → **v9** as well (**current on 5094/5096**: Basalt v0.10.0 + NVFP4-DQ8 + v9-basalt + ESP, best-of-retest easy v0.1 **104/105**, hard v1.3 **94/100**; DQ6_K single run 102/105, 90/100; template embedded in the `.basalt` pack).
+> History: v8.1 / v8 / v7 retained, see table below; see the [v9 release notes](./v9/RELEASE.en.md) and [basalt install guide](./v9/INSTALL-basalt.en.md) (full install + CPU/concurrency tuning).
 > v7 (2026-10-26) retained.
 
 This project improves the output templates (chat template) of the Qwen3.8
@@ -37,7 +37,7 @@ same rules, different packaging: Strata overwrites a tokenizer file, basalt embe
 | v7 | Qwen3.8-Next-Flash needing JSON discipline | v6.2＋conditional output contract (fires on JSON tasks only) | `v7/` |
 | v8 | v7＋trigger gaps＋code tasks＋empty-param ban (needs Strata ≥0.2.13.1 / engine ≥0.1.59.1; tuned for UD-IQ4_XS-v31 rev d9620119, also eats IQ3_S) | v7＋JSON-skeleton / Chinese-phrasing triggers＋post-tool-half contract＋CODE contract＋mandatory non-empty params | `v8/` |
 | v8.1 | basalt legacy (history; use v9-basalt for current basalt; rules byte-identical to v8, template embedded in the `.basalt` pack) | v8 proper + basalt install guide (`INSTALL-basalt.md` EN+ZH, readable by AI and humans) | `v8.1/` |
-| v9-basalt | basalt-only (**verified 2026-12-20**: 5096 Basalt v0.10.0 + NVFP4-DQ6_K (easy 102/105, hard 90/100) / NVFP4-DQ8 (best-of-retest easy 104/105, hard 94/100; single-run 99/105, 88/100); rules byte-identical to v9, packaged the v8.1 way) | Same procedure as v8.1, v9 template (`INSTALL-basalt.md` EN+ZH) | `v9/` |
+| v9-basalt | basalt-only (**verified 2026-12-20, in production on 5094/5096**: Basalt v0.10.0 + NVFP4-DQ8 (best-of-retest easy 104/105, hard 94/100; single-run 99/105, 88/100) / NVFP4-DQ6_K (single run 102/105, 90/100); rules byte-identical to v9) | Full install: engine v0.10.0 → pack → v9 patch → ESP → config → systemd → verify, plus CPU limits and 4-way concurrency tuning (`INSTALL-basalt.en.md` + `v9/patch-basalt-template.py`) | `v9/` |
 | v9 | v8＋tool-flow discipline＋fidelity rules (current default for Strata and basalt; UD-Q4_K_XL / NVFP4-DQ6_K / NVFP4-DQ8 verified on 5090/5094/5060/5096) | v8＋tool-flow discipline / fidelity rules / arg fidelity＋first-need-first / verbatim triggers / skeleton placeholders | `v9/` |
 
 ## Tested scope
@@ -48,10 +48,9 @@ All targets are Qwen3.8-Next-Flash; Qwen3.6-35B serves as a large-parameter cont
 |---|---|---|---|
 | RTX PRO 6000 | Qwen3.8-Next-Flash uncensored-modelopt | NVFP4 (uncensored) | SGLang v3.0.1 |
 | RTX 5090 (host 5090) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100) | Strata |
-| RTX 5090 (host 5094) | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, 114 subset 10/10) | Strata |
+| RTX 5090 (host 5094/5096, current) | Qwen3.8-Next-Flash | NVFP4-DQ8 (Basalt v0.10.0, v9-basalt + ESP; best-of-retest easy v0.1 104/105, hard v1.3 94/100; single-run 99/105, 88/100) | Basalt |
 | RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL (Strata v9, full 100 v1.2: 88/100; single GPU＋RAM spill) | Strata |
-| RTX 5090 (host 5096) | Qwen3.8-Next-Flash | NVFP4-DQ6_K (Basalt v0.10.0, v9-basalt + ESP; easy v0.1 102/105, hard v1.3 90/100) | Basalt |
-| RTX 5090 (host 5096) | Qwen3.8-Next-Flash | NVFP4-DQ8 (Basalt v0.10.0, v9-basalt + ESP; best-of-retest easy v0.1 104/105, hard v1.3 94/100; single-run 99/105, 88/100) | Basalt |
+| RTX 5090 (host 5096, comparison) | Qwen3.8-Next-Flash | NVFP4-DQ6_K (Basalt v0.10.0, v9-basalt + ESP; single run easy v0.1 102/105, hard v1.3 90/100) | Basalt |
 | Mac Studio (oMLX) | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5 (v9 live, HTOL-005 verified) | oMLX |
 | Mac Studio (LM Studio) | Qwen3.8-27B (incl. JonathanColetti uncensored) | Q6_K / IQ4_XS (v9 staged, takes effect on next load) | LM Studio |
 | Mac Studio (oMLX) | Jundot OQ4-mtp (historical config) | OQ4 | oMLX |
@@ -91,7 +90,7 @@ basalt (NVFP4-DQ6_K, 89 questions): bare 59 → template 85 → auto-JSON 87 (ti
 - All 18 failed rows from the single run were retested once: 11 flipped to PASS, 7 remain FAIL. Best merged still fails only v0.1 `EXT-048` (code) and six v1.3 items (HIMG-009, HOPS-004, HMATH-010, HDF-002, HDF-008, HFMT-011). Tools 39/39, vision 5/6.
 - Speed (original full single run): ability weighted 106.2 / 97.5 tok/s, medians 101.4 / 79.7 tok/s; SPD prefill 32K 6.1–6.7k, 128K–192K ~8.9–9.0k tok/s (speed 5/5 after retests).
 - Same-host comparison: DQ6_K single-run 102/105 and 90/100; DQ8 best merged is +2 / +4 questions, while DQ8 single-run is 2–3 lower (DQ6_K was not retested, so not like-for-like); DQ8 decode is slightly slower and SPD prefill ~10–11% faster.
-- vs Q5 + v9 (5094 Strata, 2026-12-15 single run): easy v0.1 103/105, DQ8 best merged 104/105 (single 99); hard Q5 is old v1.2 87/100, a different paper from v1.3, so not directly comparable.
+- Same-host Q5 comparison (5096, 1 slot, same runner): single run v0.1 102 vs 99, v1.3 90 vs 88; best merged Q5 and DQ8 both **104 / 94**; full-run mean decode Q5 50.2 / 47.7 tok/s vs DQ8 91.6 / 83.0 tok/s (Q5 slower by 42–45%); Q5 loads 115–116GiB (RAM ~89GiB), DQ8 85.5GiB (RAM ~59GiB).
 
 ### Speed (server-side measured)
 
@@ -102,6 +101,14 @@ basalt (NVFP4-DQ6_K, 89 questions): bare 59 → template 85 → auto-JSON 87 (ti
 | basalt-era same card (5060) | — | — | 14s (KV choked) |
 | Basalt 5096 (NVFP4-DQ6_K + v9 + ESP, 2026-12-20) | 5.6–6.2k (32K) → 8.1k (128K–192K) tok/s | median 98.8 / 82.7 tok/s | — |
 | Basalt 5096 (NVFP4-DQ8 + v9 + ESP, 2026-12-20) | 6.1–6.7k (32K) → 8.9–9.0k (128K–192K) tok/s | median 101.4 / 79.7 tok/s | — |
+
+### Basalt v0.10.0 install, CPU limits and concurrency (current on 5094/5096)
+
+- Full install steps: engine v0.10.0 → download pack → v9 patch → ESP → config → systemd → verify, see [`v9/INSTALL-basalt.en.md`](./v9/INSTALL-basalt.en.md) (Chinese: [`INSTALL-basalt.md`](./v9/INSTALL-basalt.md)); v9 patch script [`v9/patch-basalt-template.py`](./v9/patch-basalt-template.py).
+- Current config: Basalt v0.10.0 + `Qwen3.8-FN-NVFP4-DQ8.basalt` (v9-basalt + ESP), `max-running=2`, `max-queue=1`, `queue-timeout=60`, 512K context; ESP cvec layers 4–44 (project, per-layer).
+- CPU limits: `engine.pool-workers: 8` + systemd `CPUQuota=800%`, `CPUWeight=50`; 8 workers with 600% throttle (5094 measured decode down to 37–44 tok/s), so align worker count with the quota.
+- Concurrency (5096 DQ8, `max-running=8` test host, median of 3 rounds, essay task): total throughput at 1 / 2 / 4 / 6 / 8 concurrent = 90.9 / 106.0 (1.17×) / 121.0 (1.33×) / 136.0 (1.50×) / 142.8 (1.57×) tok/s; per-request decode 125.7 / 74.5 / 42.7 / 31.3 / 25.3 tok/s; 4-way is usable and every slot keeps the full 524K context.
+- Single request vs configured slots: `max-running=2` is nearly free (-5.9% / +0.4%); 4 slots slow single requests by 11–13%; 8 slots by 37–41% (expert cache squeezed by KV).
 
 ## Changes (project modifications only)
 
@@ -154,14 +161,14 @@ Per-block details and evidence status: [BLOCKS.md](./BLOCKS.md).
 ## Usage
 
 ```bash
-# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5094/5060, Strata ≥0.2.13.1), using v9
+# Strata (primary): overwrite the pack's tokenizer template, then restart (verified: 5090/5060, Strata ≥0.2.13.1; 5094 moved to Basalt), using v9
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # Back up the original first, and check the first-line watermark reads strict-v9 (older strict-v8/v9.1/v9.2 in .bak files)
 systemctl --user restart strata-qwen38-udq4
 # Full four-engine procedure: v9/INSTALL.md (incl. verified basalt, LM Studio, the oMLX embedded-template trap)
 # UD-IQ4_XS-v31, same with pack name swapped to unsloth-ud-iq4_xs-v31; also needs STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1 (without it prefill halves)
 # Each pack has its own tokenizer dir: iq3_s and unsloth-ud-iq4_xs-v31 are independent; swapping one never touches the other
-# basalt (primary): template goes inside the pack — do NOT overwrite files; using v9-basalt, see v9/INSTALL-basalt.en.md
+# basalt (primary): template goes inside the pack — do NOT overwrite files; full install, patch, ESP, systemd, CPU and concurrency tuning in v9/INSTALL-basalt.en.md
 # vLLM
 vllm serve <model> --chat-template ./v8/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
 # SGLang (0.5.x ignores in-directory templates; pass explicitly)
@@ -210,7 +217,7 @@ Legacy reference: well-behaved models use `./v6/chat_template.jinja`.
 * `v7/`: v7 build + diff vs v6.2 (`v7_vs_v62.diff`) + release notes (`RELEASE.en.md`)
 * `v8/`: v8 build (Strata current default) + diff vs v7 (`v8_vs_v7.diff`) + release notes (`RELEASE.en.md`, with pinned applicable versions)
 * `v8.1/`: v8.1 build (basalt legacy; current basalt uses v9-basalt; rules identical to v8) + release notes (`RELEASE.en.md`) + basalt install guide (`INSTALL-basalt.md`, EN: `INSTALL-basalt.en.md`)
-* `v9/`: v9 build (Strata / LM Studio / oMLX / basalt current default) + diff vs v8 (`v9_vs_v8.diff`) + release notes (`RELEASE.md`, EN: `RELEASE.en.md`) + four-engine install guides (`INSTALL.md`, `INSTALL-basalt.md`, EN versions of both)
+* `v9/`: v9 build (Strata / LM Studio / oMLX / basalt current default) + diff vs v8 (`v9_vs_v8.diff`) + release notes (`RELEASE.md`, EN: `RELEASE.en.md`) + four-engine install guides (`INSTALL.md`, `INSTALL-basalt.md`, EN versions of both) + basalt v9 patch script (`patch-basalt-template.py`)
 * `lab/strict-v6.1.jinja`: retired v6.1 experiment draft
 
 ## Measured speed (history: old engines/quants, reference only; current numbers under 〈Measured scores〉 above)

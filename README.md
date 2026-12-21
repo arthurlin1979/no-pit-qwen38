@@ -4,9 +4,9 @@
 
 ![鎮站之鳥](assets/pet.jpg)
 
-> 🆕 現行版本：Strata 請用 **v9**（5090／5094／5060 已上，100 v1.2 全量 **88/100**）；
-> basalt 也請用 **v9**（v9-basalt 已於 2026-12-20 在 5096 Basalt v0.10.0 實測：NVFP4-DQ6_K 簡單 v0.1 **102/105**、困難 v1.3 **90/100**；NVFP4-DQ8 最佳合併簡單 **104/105**、困難 **94/100**（原始單次 99/105、88/100）；模板包在 `.basalt` pack）。
-> 歷史版本：v8.1／v8／v7 保留，見下表；詳見 [v9 版自述](./v9/RELEASE.md) 與 [basalt 安裝手冊](./v9/INSTALL-basalt.md)。
+> 🆕 現行版本：Strata 請用 **v9**（5090／5060 已上，100 v1.2 全量 **88/100**）；
+> basalt 也請用 **v9**（**5094／5096 現行**：Basalt v0.10.0＋NVFP4-DQ8＋v9-basalt＋ESP，最佳合併簡單 v0.1 **104/105**、困難 v1.3 **94/100**；DQ6_K 單次 102/105、90/100；模板包在 `.basalt` pack）。
+> 歷史版本：v8.1／v8／v7 保留，見下表；詳見 [v9 版自述](./v9/RELEASE.md) 與 [basalt 安裝手冊](./v9/INSTALL-basalt.md)（完整安裝＋CPU／並發調校）。
 
 本專案用於改善 Qwen3.8 系列模型的輸出模板（chat template）。Qwen3.8
 模型能力優秀，但格式遵循（format following）不穩定：量化（quantization）
@@ -33,7 +33,7 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 | v7 | 需 JSON 輸出紀律的 Qwen3.8-Next-Flash | v6.2＋條件式輸出契約（conditional output contract，僅 JSON 任務觸發） | `v7/` |
 | v8 | v7＋觸發死角＋程式碼題＋空參數禁令（需 Strata ≥0.2.13.1／engine ≥0.1.59.1；為 UD-IQ4_XS-v31 rev d9620119 處理，亦吃 IQ3_S） | v7＋JSON 骨架／中文句式觸發＋有工具後半段契約＋CODE 契約＋必填禁空字串 | `v8/` |
 | v8.1 | basalt 舊版（歷史；現行 basalt 請用 v9-basalt；規則與 v8 一字相同，只差包裝：模板包進 `.basalt` pack） | v8 本體＋basalt 安裝章節（`INSTALL-basalt.md` 中英版，AI＋人類共讀） | `v8.1/` |
-| v9-basalt | basalt 專用（**2026-12-20 已實測**：5096 Basalt v0.10.0＋NVFP4-DQ6_K（簡單 102/105、困難 90/100）／NVFP4-DQ8（最佳合併簡單 104/105、困難 94/100；原始單次 99/105、88/100）；規則與 v9 一字相同，包裝照 v8.1 方式） | 程序同 v8.1，模板換 v9（`INSTALL-basalt.md` 中英版） | `v9/` |
+| v9-basalt | basalt 專用（**2026-12-20 已實測，5094／5096 量產**：Basalt v0.10.0＋NVFP4-DQ8（最佳合併簡單 104/105、困難 94/100；原始單次 99/105、88/100）／NVFP4-DQ6_K（單次 102/105、90/100）；規則與 v9 一字相同） | 完整安裝：引擎 v0.10.0→pack→v9 patch→ESP→config→systemd→驗證，含 CPU 限制與 4 併發調校（`INSTALL-basalt.md` 中英版＋`v9/patch-basalt-template.py`） | `v9/` |
 | v9 | v8＋工具流程紀律＋保真規則（Strata 與 basalt 現行預設；UD-Q4_K_XL／NVFP4-DQ6_K／NVFP4-DQ8 在 5090／5094／5060／5096 驗證） | v8＋tool-flow discipline／fidelity rules／參數保真＋首需優先／verbatim 觸發／骨架佔位符 | `v9/` |
 
 ## 實測範圍
@@ -44,10 +44,9 @@ llama.cpp / vLLM / SGLang / oMLX）。其中 Strata、basalt 為本專案主力�
 |---|---|---|---|
 | RTX PRO 6000 | Qwen3.8-Next-Flash uncensored-modelopt | NVFP4（去審查版，uncensored） | SGLang v3.0.1 |
 | RTX 5090（5090） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100） | Strata |
-| RTX 5090（5094） | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，114 子集 10／10） | Strata |
+| RTX 5090（5094／5096，現行） | Qwen3.8-Next-Flash | NVFP4-DQ8（Basalt v0.10.0，v9-basalt＋ESP；最佳合併簡單 v0.1 104／105、困難 v1.3 94／100；原始單次 99／105、88／100） | Basalt |
 | RTX 5060 Ti 16G | Qwen3.8-Next-Flash | UD-Q4_K_XL（Strata v9，100 v1.2 全量 88／100；單卡＋RAM spill） | Strata |
-| RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ6_K（Basalt v0.10.0，v9-basalt＋ESP；簡單 v0.1 102／105、困難 v1.3 90／100） | Basalt |
-| RTX 5090（5096） | Qwen3.8-Next-Flash | NVFP4-DQ8（Basalt v0.10.0，v9-basalt＋ESP；最佳合併簡單 v0.1 104／105、困難 v1.3 94／100；原始單次 99／105、88／100） | Basalt |
+| RTX 5090（5096，對照） | Qwen3.8-Next-Flash | NVFP4-DQ6_K（Basalt v0.10.0，v9-basalt＋ESP；單次簡單 v0.1 102／105、困難 v1.3 90／100） | Basalt |
 | Mac Studio（oMLX） | Qwen3.8-Flash-Next Uncensored-oQ5e | oQ5（v9 已上，HTOL-005 驗過） | oMLX |
 | Mac Studio（LM Studio） | Qwen3.8-27B（含 JonathanColetti 去審查版，uncensored） | Q6_K／IQ4_XS（v9 已就位，待載入生效） | LM Studio |
 | Mac Studio（oMLX） | Jundot OQ4-mtp（歷史配置） | OQ4 | oMLX |
@@ -87,7 +86,7 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 - 原始單次失敗 18 列各重測 1 次：11 列轉 PASS、7 列仍 FAIL；最佳合併只掛 v0.1 `EXT-048`（code）與 v1.3 六題（HIMG-009、HOPS-004、HMATH-010、HDF-002、HDF-008、HFMT-011）。工具 39/39、視覺 5/6。
 - 速度（原始完整單次）：ability weighted 106.2／97.5 tok/s、中位 101.4／79.7 tok/s；SPD prefill 32K 6.1–6.7k、128K–192K 約 8.9–9.0k tok/s（重測後兩卷 speed 5/5）。
 - 同機對照：DQ6_K 原始單次 102/105、90/100；DQ8 最佳合併高 2／4 題，但原始單次低 2–3 題（DQ6_K 未重測，口徑不同）；DQ8 decode 略慢、SPD prefill 約快 10–11%。
-- 對照 Q5＋v9（5094 Strata，2026-12-15 單次）：簡單 v0.1 103/105，DQ8 最佳合併 104/105（原始 99）；困難卷 Q5 是舊 v1.2 87/100，與 v1.3 不同卷不可直接加減分。
+- 同機對照 Q5（5096，1 槽，同 runner）：原始單次 v0.1 102 vs 99、v1.3 90 vs 88；最佳合併 Q5 與 DQ8 同為 **104／94**；完整單次平均 decode Q5 50.2／47.7 tok/s vs DQ8 91.6／83.0 tok/s（Q5 慢 42～45%）；Q5 載入 115–116GiB／RAM 約 89GiB，DQ8 85.5GiB／RAM 約 59GiB。
 
 ### 速度（server 端實測）
 
@@ -98,6 +97,14 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 | basalt 時代同卡（5060） | — | — | 14 秒（KV 被壓爆） |
 | Basalt 5096（NVFP4-DQ6_K＋v9＋ESP，2026-12-20） | 5.6–6.2k（32K）→8.1k（128K–192K）tok/s | 中位 98.8／82.7 tok/s | — |
 | Basalt 5096（NVFP4-DQ8＋v9＋ESP，2026-12-20） | 6.1–6.7k（32K）→8.9–9.0k（128K–192K）tok/s | 中位 101.4／79.7 tok/s | — |
+
+### Basalt v0.10.0 安裝、CPU 限制與並發（5094／5096 現行）
+
+- 完整安裝手順：引擎 v0.10.0 → 下載 pack → v9 patch → ESP → config → systemd → 驗證，見 [`v9/INSTALL-basalt.md`](./v9/INSTALL-basalt.md)（英文 [`INSTALL-basalt.en.md`](./v9/INSTALL-basalt.en.md)）；v9 patch 腳本 [`v9/patch-basalt-template.py`](./v9/patch-basalt-template.py)。
+- 現行配置：Basalt v0.10.0＋`Qwen3.8-FN-NVFP4-DQ8.basalt`（v9-basalt＋ESP），`max-running=2`、`max-queue=1`、`queue-timeout=60`、512K context；ESP cvec layers 4–44（project、per-layer）。
+- CPU 限制：`engine.pool-workers: 8`＋systemd `CPUQuota=800%`、`CPUWeight=50`；8 worker 配 600% 會被節流（5094 實測 decode 掉到 37–44 tok/s），worker 數與 quota 要對齊。
+- 並發（5096 DQ8，`max-running=8` 測試機，3 輪中位數，文章題）：1／2／4／6／8 併發總吞吐 90.9／106.0（1.17×）／121.0（1.33×）／136.0（1.50×）／142.8（1.57×）tok/s；每請求 decode 125.7／74.5／42.7／31.3／25.3 tok/s；4 併發可用、每槽維持 524K context。
+- 單發 × 設定槽數：`max-running=2` 幾乎無損（-5.9%／+0.4%）；4 槽單發慢 11–13%；8 槽慢 37–41%（expert cache 被 KV 排擠）。
 
 ## 修改內容（僅列本專案的變更）
 
@@ -142,13 +149,13 @@ basalt（NVFP4-DQ6_K，89 題）：裸考 59 → 模板 85 → 自動JSON 87（�
 ## 使用方式
 
 ```bash
-# Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5094／5060，Strata ≥0.2.13.1），用 v9
+# Strata（主力之一）：覆寫對應 pack 的 tokenizer 模板後重啟服務（已驗：5090／5060，Strata ≥0.2.13.1；5094 已改跑 Basalt），用 v9
 cp ./v9/chat_template.jinja Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer/chat_template.jinja
 # 先備份原檔，並核對第一行浮水印是 strict-v9（舊版 strict-v8／v9.1／v9.2 見該檔 .bak）
 # 重啟必須 --stop 再起（--restart 在 choices 相同時是 no-op）；附上三旗＋key 隔離；5060 另加 --gpu 0 --parallel 1，見 v9/INSTALL.md
 # UD-IQ4_XS-v31 同理（pack 名換成 unsloth-ud-iq4_xs-v31；另需 STRATA_PF_FUSED_Q50=1＋STRATA_PF_F16=1，不開 prefill 慢一半）
 # 不同 pack 各放各的 tokenizer 目錄是獨立的，換一台不會動到另一台
-# basalt：模板包進 pack，不能直接覆寫檔案，用 v9-basalt，見 v9/INSTALL-basalt.md
+# basalt：模板包進 pack，不能直接覆寫檔案；完整安裝、patch、ESP、systemd、CPU 與並發調校見 v9/INSTALL-basalt.md
 # vLLM（模板改 v9）
 vllm serve <model> --chat-template ./v9/chat_template.jinja --tool-call-parser qwen3_xml --reasoning-parser qwen3
 # SGLang（注意：0.5.x 版會忽略模型目錄內模板，須顯式指定；模板改 v9）
@@ -198,7 +205,7 @@ EOF
 # 重啟 oMLX（模型隨叫隨載）；驗：HTOL 式探針（裸 B 佔位 → 填布林值）回正確才算吃到
 ```
 
-舊版对照：`~/.omlx/models/Jundot/Qwen3.8-Flash-Next-oQ4e-mtp/chat_template.jinja` 時代的做法（直接覆寫）已失效，勿用。
+舊版對照：`~/.omlx/models/Jundot/Qwen3.8-Flash-Next-oQ4e-mtp/chat_template.jinja` 時代的做法（直接覆寫）已失效，勿用。
 
 舊版對照：格式遵循良好的模型請使用 `./v6/chat_template.jinja`。
 
@@ -210,7 +217,7 @@ EOF
 * `v7/`：v7 成品＋與 v6.2 的差異比對（`v7_vs_v62.diff`）＋版自述（`RELEASE.md`）
 * `v8/`：v8 成品（Strata 現行預設）＋與 v7 的差異比對（`v8_vs_v7.diff`）＋版自述（`RELEASE.md`，含適用版本釘死）
 * `v8.1/`：v8.1 成品（basalt 舊版；現行 basalt 用 v9-basalt；規則與 v8 相同）＋版自述（`RELEASE.md`）＋basalt 安裝章節（`INSTALL-basalt.md`，中英版）
-* `v9/`：v9 成品（Strata／LM Studio／oMLX／basalt 現行預設）＋與 v8 的差異比對（`v9_vs_v8.diff`）＋版自述（`RELEASE.md` 中英）＋四引擎安裝章節（`INSTALL.md`、`INSTALL-basalt.md`，皆中英版）
+* `v9/`：v9 成品（Strata／LM Studio／oMLX／basalt 現行預設）＋與 v8 的差異比對（`v9_vs_v8.diff`）＋版自述（`RELEASE.md` 中英）＋四引擎安裝章節（`INSTALL.md`、`INSTALL-basalt.md`，皆中英版）＋basalt v9 patch 腳本（`patch-basalt-template.py`）
 * `lab/strict-v6.1.jinja`：已退役的 v6.1 實驗草稿
 
 ## 歷史速度（舊引擎／舊量化，僅供對照；現行數字見上文〈實測成績〉）
